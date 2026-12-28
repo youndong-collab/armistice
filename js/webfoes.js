@@ -60,7 +60,7 @@ function lgDraw(){for(const l of G.lg){const m=l.t<LGW+4?Math.min(1,l.t/10)*(.7+
 
 /* ---- 승강로로 돌아 들어가고 나온다. ph : 0 지상, 1 돌아 들어감, 2 승강로, 3 돌아 나옴, 4 궤도. 도는 동안에는 전령기가 스스로 난다 ---- */
 const elNew=()=>({ph:0,t:0,r:0});
-function elGo(ph){const e=G.el;e.ph=ph;e.t=0;S4.setTab();if(ph==1||ph==3){for(const h of G.th)cutTh(h,1);for(const f of G.es)if(!f.gone){f.gone=1;if(f.x<G.cx+F.hw+1)boom(f.x,f.y,.8)}G.eb=[];G.q=[];G.lg=[];G.cl=G.cl.filter(c=>c.ln==null);if(G.g.bh)gravPress();SND.sfx('clank');SND.sfx('liftup');shake(6)}else G.auto=null}
+function elGo(ph){const e=G.el;e.ph=ph;e.t=0;S4.setTab();if(ph==1||ph==3){for(const h of G.th)cutTh(h,1);for(const f of G.es)if(!f.gone){f.gone=1;if(f.x<G.cx+F.hw+1)boom(f.x,f.y,.8)}G.eb=[];G.q=[];G.lg=[];G.cl=G.cl.filter(c=>c.ln==null);if(G.g.bh)gravPress();if(G.g.orb){G.g.orb=null;G.g.en=1}SND.sfx('clank');SND.sfx('liftup');shake(6)}else G.auto=null}
 function elStep(){const e=G.el,p=G.p;e.t++;GRX=e.ph==2?1:0;switch(e.ph){
     case 0:if(G.cx>=LFT.SX&&!p.dead){elGo(1);say('승강로','위로 올라갑니다',170)}break;
     case 1:e.r=-R90*sst(26,118,e.t);G.auto=e.t<58?[0,-1,1.25]:[-4.5,0,0];if(e.t>=132){e.r=-R90;elGo(2)}break;
