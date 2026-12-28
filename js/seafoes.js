@@ -16,7 +16,7 @@ DRAW.m=(e,put,f,dim)=>{const m=mm(T(e.x,e.y,0),mm(RZ(Math.sin(e.t*.021+e.x)*.12)
 STEP.f=e=>{const p=G.p,X=G.cx+p.x,f=free(e),s=waterY(e.x);if(e.cd)e.cd--;
   if(e.st==2){e.vy-=.0092;e.y+=e.vy*f;e.x-=.125*f;if(e.vy<0&&e.y<s-.3){e.st=0;e.cd=110;e.y0=e.y-1.2;splash(e.x,.9);SND.sfx('dive')}return}
   if(e.st==1){e.x-=.03*f;e.y=lerp(e.y,s-.7,.10);if(e.t%2==0)bubble(e.x+.5,e.y,1,.7);if(++e.w>26){e.st=2;e.vy=clamp(Math.sqrt(2*.0092*Math.max(1,p.y-s+1.2)),.17,.34);splash(e.x,1);SND.sfx('rise')}return}
-  e.x-=(e.v||.095)*f;if(solid(e.x-1.7,e.y))e.y0+=.09;if(G.wet&&e.x>X+1)e.y0+=clamp(p.y-e.y0,-.018,.018);e.y0=clamp(e.y0,floorY(e.x)+1,s-1);if(!(e.pk>.1))e.y=lerp(e.y,clamp(e.y0+Math.sin(e.t*.05+(e.ph||0))*(e.amp??.7),floorY(e.x)+.8,s-.6),.12);
+  e.x-=(e.v||.095)*f;if(G.wet&&e.x>X+1)e.y0+=clamp(p.y-e.y0,-.018,.018);e.y0=clamp(e.y0,floorY(e.x)+1,s-1);if(!(e.pk>.1))e.y=lerp(e.y,clamp(e.y0+Math.sin(e.t*.05+(e.ph||0))*(e.amp??.7),floorY(e.x)+.8,s-.6),.12);
   if(e.t%9==0)bubble(e.x+.8,e.y,1,.5);const d=e.x-X;if(!G.wet&&!p.dead&&!e.cd&&d<6.5&&d>2.2&&s-e.y<4.5&&!(e.pk>.1)){e.st=1;e.w=0}};
 DRAW.f=(e,put,f,dim)=>{const a=e.st==2?Math.atan2(-e.vy,.125):e.st==1?-.35:clamp((e.y-(e.py??e.y))*-3,-.4,.4);e.py=e.y;const m=mm(T(e.x,e.y,0),mm(RZ(a),mm(RY(.40),RX(.12))));put(M.fish,m,f);put(M.fin,mm(m,mm(T(.86,0,0),RX(e.t*.7))),f);if(dim)return;const h=e.st==1?1.1:.6;GFX.sp(1,0,e.x-.8*Math.cos(a),e.y-.8*Math.sin(a),.5,.6,.6,RED[0]*h,RED[1]*h,RED[2]*h)};
 

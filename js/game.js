@@ -86,7 +86,7 @@ function step(){time++;if(shk>0)shk=Math.max(0,shk*.88-.05);if(GFX.flash>0)GFX.f
   if(!p.dead)while(G.ev<Z.EV.length&&G.cx>=Z.EV[G.ev][0])Z.EV[G.ev++][1]();for(const w of G.q)if(G.t>=w.t){w.f();w.gone=1}G.q=G.q.filter(w=>!w.gone);
   Z.SENT.forEach(([x,up,y],i)=>{if(!G.sent[i]&&x<G.cx+F.hw+3&&(!Z.ok||Z.ok(x))){G.sent[i]=1;foe('s',x,y??(up?ceilY(x)+.05:Z.top(x)-.05),{up})}});
   if(Z.pre)Z.pre();if(p.dead)deadStep();else shipStep();if(state!='play'||!G)return;hvStep();if(Z.step)Z.step();gravStep();gateStep();
-  for(const e of G.es){e.t++;if(e.fl)e.fl--;STEP[e.k](e);if(e.x<G.cx-F.hw-3.5||e.y<-13||e.t>2400)e.gone=1;if(!p.dead&&!e.gone){const X=e.k=='s'?e.hx:e.x,Y=e.k=='s'?e.hy:e.y;if(Math.hypot((G.cx+p.x-X)*.8,p.y-Y)<e.r*.8+.31){if(e.k!='b')e.hp-=6;if(e.hp<=0)kill(e);hurt()}}}G.es=G.es.filter(e=>!e.gone);
+  for(const e of G.es){e.t++;if(e.fl)e.fl--;STEP[e.k](e);wallFoe(e);if(e.x<G.cx-F.hw-3.5||e.y<-13||e.t>2400)e.gone=1;if(!p.dead&&!e.gone){const X=e.k=='s'?e.hx:e.x,Y=e.k=='s'?e.hy:e.y;if(Math.hypot((G.cx+p.x-X)*.8,p.y-Y)<e.r*.8+.31){if(e.k!='b')e.hp-=6;if(e.hp<=0)kill(e);hurt()}}}G.es=G.es.filter(e=>!e.gone);
   shotsStep();zoneStep();itemStep();if(G.boss)Z.B.step();if(state=='play'&&G.boss&&G.boss.ai=='dead'&&G.boss.at==30)prep(STG[Z.n+1]?Z.n+1:4);if(G.score>hi)hi=G.score}
 
 /* ---- 그리기 ---- */

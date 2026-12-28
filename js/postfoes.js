@@ -8,7 +8,8 @@ Object.assign(KIND,{p:{hp:6,r:.95,pt:400},e:{hp:12,r:1.0,pt:600},q:{hp:4,r:.72,p
 const FLW=74,FLP=60,flip=()=>{const g=G.gv;if(g.w||G.boss&&G.boss.ai=='dead')return;g.w=1;SND.sfx('siren');say('중력 반전',g.d<0?'▲ 위쪽으로 쏠립니다':'▼ 아래쪽으로 쏠립니다',80)};
 function gvStep(){const g=G.gv,p=G.p;if(g.w&&++g.w>FLW){g.w=0;g.d*=-1;g.p=FLP;SND.sfx('flip');shake(7)}G.gf=0;if(g.p){g.p--;G.gf=g.d*Math.sin(Math.PI*g.p/FLP);if(!p.dead&&!G.auto)p.y+=G.gf*.066}G.gd+=G.gf*.22}
 // 의자 : 바닥이나 천장에 놓여 있다가, 중력이 바뀌면 반대쪽으로 떨어진다. up은 보스전에서 바닥 밑에서 올라오는 걸음
-STEP.q=e=>{e.t=Math.min(e.t,2000);e.r=e.pk>.1?-9:KIND.q.r;/* 중력탄에 붙잡힌 의자는 붙잡힌 탄처럼 해가 없다 */if(e.pk>.1)return;const d=G.gv.d,lo=floorY(e.x)+.97,hi=ceilY(e.x)-.97;if(e.up){e.up--;e.y=(d<0?lo:hi)+d*e.up*.06;return}e.vy=clamp(e.vy+d*.0062,-.23,.23);e.y+=e.vy;const v=e.vy;if(e.y<lo){e.y=lo;e.vy=v<-.05?-v*.22:0}if(e.y>hi){e.y=hi;e.vy=v>.05?-v*.22:0}if(Math.abs(v)>.12&&!e.vy!=!v)SND.sfx('clank');e.tl=lerp(e.tl??(d<0?0:Math.PI),d<0?0:Math.PI,Math.abs(e.y-(d<0?lo:hi))<3?.12:.02)};
+const chairGap=e=>{const L=gapsAt(e,e.x);let b=[floorY(e.x)+.97,ceilY(e.x)-.97],n=1e9;for(const g of L){const k=Math.abs(clamp(e.y,g[0],g[1])-e.y);if(k<n){n=k;b=g}}return b};
+STEP.q=e=>{e.t=Math.min(e.t,2000);e.r=e.pk>.1?-9:KIND.q.r;/* 중력탄에 붙잡힌 의자는 붙잡힌 탄처럼 해가 없다 */if(e.pk>.1)return;const d=G.gv.d,g=chairGap(e),lo=g[0],hi=g[1];if(e.up){e.up--;e.y=(d<0?lo:hi)+d*e.up*.06;return}e.vy=clamp(e.vy+d*.0062,-.23,.23);e.y+=e.vy;const v=e.vy;if(e.y<lo){e.y=lo;e.vy=v<-.05?-v*.22:0}if(e.y>hi){e.y=hi;e.vy=v>.05?-v*.22:0}if(Math.abs(v)>.12&&!e.vy!=!v)SND.sfx('clank');e.tl=lerp(e.tl??(d<0?0:Math.PI),d<0?0:Math.PI,Math.abs(e.y-(d<0?lo:hi))<3?.12:.02)};
 DRAW.q=(e,put,f)=>put(M.chair,mm(T(e.x,e.y,0),mm(RZ(e.tl||0),RY(e.a+e.y*.12))),f);
 const CHX=[190,193.4,198.6,202.2,205.6,212.6,216.2,221.4,224.6,230.8,234.2,239],chairs=()=>CHX.forEach((x,i)=>{if(!G.ch5[i]&&x<G.cx+F.hw+3){G.ch5[i]=1;const d=G.gv.d;foe('q',x,d<0?floorY(x)+.97:ceilY(x)-.97,{a:i*1.7})}});
 
@@ -53,7 +54,7 @@ Object.assign(S5,{EV:EV5,SENT:SENT5,CPS:[0,26,55,82,108,143,174,200,232,264,308]
 
 /* ---- 내리꽂히는 서랍장(보스전) : 붉은 띠가 닿는 끝까지를 보여 준다 ---- */
 const PLW=64,PLT=112,PLH=1.12,pill=(dx,up,tip,d=0)=>G.q.push({t:G.t+d,f:()=>G.pl.push({x:G.cx+dx,up,tip,t:0})}),plK=l=>l.t<PLW?0:l.t<PLW+9?(l.t-PLW)/9:l.t<PLW+32?1:1-sst(PLW+32,PLT,l.t),plY=l=>lerp(l.up?-9:12.4,l.tip,plK(l));
-function plStep(){const p=G.p,X=G.cx+p.x;for(const l of G.pl){l.t++;if(l.t==1)SND.sfx('zone');if(l.t==PLW)SND.sfx('stab');if(l.t==PLW+9){SND.sfx('drawer');shake(7);sparks(l.x,l.tip,8,[2,1.7,1.2],.2)}if(l.t>PLW+2&&l.t<PLT-14&&!p.dead){const y=plY(l);if(Math.abs(X-l.x)<PLH+.42&&(l.up?p.y<y+.36:p.y>y-.36))hurt()}if(l.t>PLT)l.gone=1}G.pl=G.pl.filter(l=>!l.gone)}
+function plStep(){const p=G.p,X=G.cx+p.x;for(const l of G.pl){l.t++;if(l.t==1)SND.sfx('zone');if(l.t==PLW)SND.sfx('stab');if(l.t==PLW+9){SND.sfx('drawer');shake(7);sparks(l.x,l.tip,8,[2,1.7,1.2],.2)}if(l.t>PLW&&l.t<PLT-14)smash((e,B)=>Math.abs(e.x-l.x)<PLH+B[0]&&(l.up?e.y-B[1]<plY(l):e.y+B[1]>plY(l)),'dgep');if(l.t>PLW+2&&l.t<PLT-14&&!p.dead){const y=plY(l);if(Math.abs(X-l.x)<PLH+.42&&(l.up?p.y<y+.36:p.y>y-.36))hurt()}if(l.t>PLT)l.gone=1}G.pl=G.pl.filter(l=>!l.gone)}
 {const d0=S5.draw;S5.draw=cx=>{d0(cx);if(!G||!G.gv)return;const g=G.gv;
     if(g.w){const k=Math.min(1,g.w/10)*(.7+.3*Math.sin(g.w*.35));for(const e of G.es)if(e.k=='q'&&!(e.pk>.1)&&!e.up&&Math.abs(e.x-G.cx)<F.hw+1){const lo=floorY(e.x),hi=ceilY(e.x);GFX.sp(1,10,e.x,(lo+hi)/2,-.4,.92,(hi-lo)/2,1,.23,.10,.60*k,0,5)}}
     for(const l of G.pl){const k=Math.min(1,l.t/10)*(.7+.3*Math.sin(l.t*.35)),o=l.up?-8:11;if(l.t<PLW+6)GFX.sp(1,10,l.x,(o+l.tip)/2,-.4,PLH+.1,Math.abs(l.tip-o)/2,1,.23,.10,.62*k,0,5);if(l.t>=PLW)GFX.put(M.shelf,mm(T(l.x,plY(l),0),S(PLH/S5.SW,l.up?-1:1,1)))}}}

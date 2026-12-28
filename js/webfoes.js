@@ -22,7 +22,7 @@ DRAW.n=(e,put,f,dim)=>{put(M.knot,mm(T(e.x,e.y,.1),mm(RZ(Math.atan2(e.h.y1-e.h.y
 S4.slain=e=>{if(e.k=='n')cutTh(e.h);if(e.k=='y')SND.sfx('snip');if(e.k=='j'||e.k=='z')SND.sfx('snip')};
 
 /* ---- 실거미 : 붉은 줄로 알린 뒤 실을 타고 내려와 쏜다. 매달린 실도 위험하다. 쏘아 떨어뜨리면 실도 사라진다 ---- */
-const JW=44,jTop=e=>Math.min(12.4,ceilY(e.x));
+const JW=44,jTop=e=>e.tp??=(e.y0=nearGap(gapsAt(e,e.x),e.y0)[0],roofOf(e));
 STEP.j=e=>{if(e.pk>.1)return;if(e.H)return spidH(e);if(e.t<JW){if(e.t==1)SND.sfx('thwarn');e.y=jTop(e)+1.2;e.x-=0;return}e.st=e.st||0;if(e.st==0){e.y+=clamp((e.y0-e.y)*.07,-.105,.105);if(Math.abs(e.y-e.y0)<.08){e.st=1;e.c=0}}else if(e.st==1){e.c++;e.y=e.y0+Math.sin(e.c*.05)*.25;if((e.c==46||e.c==136)&&e.x<G.cx+F.hw-.5&&!G.p.dead&&Math.hypot(e.x-G.cx-G.p.x,e.y-G.p.y)>6){fire(e.x-.5,e.y-.4,aimP(e.x-.5,e.y-.4),.108);flashAt(e.x-.5,e.y-.4,.6);SND.sfx('eshot')}if(e.c>230)e.st=2}else{e.y+=.075;if(e.y>jTop(e)+1.4)e.gone=1}silkHit(e.x,e.y+.5,e.x,jTop(e))};
 // 승강로에서는 위가 화면의 오른쪽이다. 오른쪽 끝에서 가로로 내려온다
 const hangR=()=>G.cx+F.hw+3;
@@ -32,7 +32,7 @@ const spid=(dx,y0,d=0)=>G.q.push({t:G.t+d,f:()=>foe('j',G.cx+Math.min(dx,F.hw-2.
 
 /* ---- 짝 드론 : 둘 사이에 실을 걸고 날아온다. 하나만 부숴도 실이 끊어진다 ---- */
 const pairZ=(y,h=2.6,o={},d=0)=>G.q.push({t:G.t+d,f:()=>{const P={x:G.cx+F.hw+2.5,y,y0:y,h,a:R90,va:0,v:.085,t:0,at:-1,...o};P.m=[1,-1].map(s=>foe('z',P.x+Math.cos(P.a)*h*s,P.y+Math.sin(P.a)*h*s,{P,s}))}});
-STEP.z=e=>{const P=e.P,A=P.m[0],B=P.m[1];if(P.at!=G.t){P.at=G.t;P.t++;P.x-=P.v;P.a+=P.va;P.y=P.y0+Math.sin(P.t*.03)*.7;P.on=!A.gone&&!B.gone&&!(A.pk>.12)&&!(B.pk>.12)&&P.t>1}
+STEP.z=e=>{const P=e.P,A=P.m[0],B=P.m[1];if(P.at!=G.t){P.at=G.t;P.t++;P.x-=P.v;P.a+=P.va;P.y=P.y0+Math.sin(P.t*.03)*.7;pairWay(P);P.on=!P.br&&!A.gone&&!B.gone&&!(A.pk>.12)&&!(B.pk>.12)&&P.t>1}
   if(e.pk>.1)return;if(P.on){const X=P.x+Math.cos(P.a)*P.h*e.s,Y=P.y+Math.sin(P.a)*P.h*e.s;e.x=lerp(e.x,X,.3);e.y=lerp(e.y,clamp(Y,floorY(X)+.8,Math.min(8.8,ceilY(X)-.8)),.3);if(e.s>0)silkHit(A.x,A.y,B.x,B.y)}else{e.x-=.075;e.y+=Math.sin(e.t*.05)*.02;if(e.t%130==60&&e.x>G.cx+G.p.x+4&&e.x<G.cx+F.hw&&!G.p.dead){fire(e.x-.8,e.y,aimP(e.x-.8,e.y),.115);SND.sfx('eshot')}}};
 DRAW.z=(e,put,f,dim)=>{const P=e.P;put(M.needle,mm(T(e.x,e.y,0),mm(RY(.35),RX(e.t*.12*e.s))),f);if(dim)return;if(P.on&&e.s>0)wire(P.m[0].x,P.m[0].y,P.m[1].x,P.m[1].y,1);GFX.sp(1,0,e.x-.75,e.y,.4,.55,.55,RED[0]*.7,RED[1]*.7,RED[2]*.7)};
 
@@ -53,7 +53,7 @@ function clDraw(){for(const c of G.cl){const u=clU(c),b=Math.min(1,u/10)*(.7+.3*
 /* ---- 찌르는 다리 : 붉은 띠가 다리가 닿는 끝까지를 보여 준다. 승강로에서는 뒤따라오는 것이 화면의 왼쪽 끝에서 가로로(stabL), 보스전에서는 위나 아래에서(stab) 뻗는다 ---- */
 const LGW=60,LGT=100,stab=(dx,up=0,tip=up?4.4:-4.6,d=0)=>G.q.push({t:G.t+d,f:()=>G.lg.push({x:G.cx+dx,up,tip,t:0})}),stabL=(y,tip=1.5,d=0)=>G.q.push({t:G.t+d,f:()=>G.lg.push({H:1,y:clamp(typeof y=='function'?y():y,-6.6,6.6),tip,t:0})}),atY=()=>G.p.y;
 const lgK=l=>l.t<LGW?0:l.t<LGW+8?(l.t-LGW)/8:l.t<LGW+30?1:1-sst(LGW+30,LGT,l.t),lgY=l=>lerp(l.up?-13:13,l.tip,lgK(l)),lgX=l=>G.cx+lerp(-F.hw-3,l.tip,lgK(l));
-function lgStep(){const p=G.p,X=G.cx+p.x;for(const l of G.lg){l.t++;if(l.t==1)SND.sfx('zone');if(l.t==LGW){SND.sfx('stab');shake(6)}if(l.t==LGW+8)for(let i=0;i<4;i++)sparks(l.H?G.cx+l.tip:l.x,l.H?l.y:l.tip,4,[2,2,1.8],.2);if(l.t>LGW+2&&l.t<LGW+42&&!p.dead){if(l.H){if(Math.abs(p.y-l.y)<1.05&&X<lgX(l)+.7)hurt()}else{const y=lgY(l);if(Math.abs(X-l.x)<1.25&&(l.up?p.y<y+.35:p.y>y-.35))hurt()}}if(l.t>LGT)l.gone=1}G.lg=G.lg.filter(l=>!l.gone)}
+function lgStep(){const p=G.p,X=G.cx+p.x;for(const l of G.lg){l.t++;if(l.t==1)SND.sfx('zone');if(l.t==LGW){SND.sfx('stab');shake(6)}if(l.t==LGW+8)for(let i=0;i<4;i++)sparks(l.H?G.cx+l.tip:l.x,l.H?l.y:l.tip,4,[2,2,1.8],.2);if(l.t>LGW&&l.t<LGW+42)smash((e,B)=>l.H?Math.abs(e.y-l.y)<.7+B[1]&&e.x-B[0]<lgX(l):Math.abs(e.x-l.x)<.6+B[0]&&(l.up?e.y-B[1]<lgY(l):e.y+B[1]>lgY(l)),'dgzj');if(l.t>LGW+2&&l.t<LGW+42&&!p.dead){if(l.H){if(Math.abs(p.y-l.y)<1.05&&X<lgX(l)+.7)hurt()}else{const y=lgY(l);if(Math.abs(X-l.x)<1.25&&(l.up?p.y<y+.35:p.y>y-.35))hurt()}}if(l.t>LGT)l.gone=1}G.lg=G.lg.filter(l=>!l.gone)}
 function lgDraw(){for(const l of G.lg){const m=l.t<LGW+4?Math.min(1,l.t/10)*(.7+.3*Math.sin(l.t*.35)):0;
     if(l.H){const o=-F.hw-2;if(m)GFX.sp(1,10,G.cx+(o+l.tip)/2,l.y,-.4,(l.tip-o)/2,1.0,1,.23,.10,.62*m,0,14);const k=Math.min(1,l.t/40)*(l.t>LGW+40?1-(l.t-LGW-40)/(LGT-LGW-40):1);for(const d of[-1,1])GFX.sp(1,0,G.cx-F.hw-.6,l.y+d*3.0,-2.4,2.0,3.8,RED[0]*k*.42,RED[1]*k*.42,RED[2]*k*.42);if(l.t>=LGW)GFX.put(M.spike,mm(T(lgX(l),l.y,0),mm(RZ(R90),RY(.4))));continue}
     const o=l.up?-11:11;if(m)GFX.sp(1,10,l.x,(o+l.tip)/2,-.4,1.15,Math.abs(l.tip-o)/2,1,.23,.10,.62*m,0,5);if(l.t>=LGW)GFX.put(M.spike,mm(T(l.x,lgY(l),0),mm(RZ(l.up?Math.PI:0),RY(.4))))}}

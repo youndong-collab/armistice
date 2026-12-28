@@ -8,7 +8,7 @@ const ramK=u=>u<158?0:u<166?((u-158)/8)**2:u<196?1:1-sst(196,230,u),ramU=r=>r.t0
 const ramNew=(x,to)=>({x,rest:ceilY(x)-.1,to:to??floorY(x),t0:G.t+18,e:ceilY(x)-.1,u:92});
 function pre2(){const p=G.p,X=G.cx+p.x,L=[...S2.SLABS];for(const r of G.rams){if(Math.abs(r.x-G.cx)>F.hw+6)continue;const u=r.u=ramU(r),near=Math.abs(r.x-G.cx)<F.hw+2;r.e=lerp(r.rest,r.to,ramK(u));if(r.t0!=null&&u>=230){r.gone=1;continue}L.push(r.up?[r.x-RW,r.x+RW,-16,r.e]:[r.x-RW,r.x+RW,r.e,18]);
     if(near&&u==(r.t0!=null?96:114))SND.sfx('hiss');if(near&&u==166){SND.sfx('slam');shake(r.up?3:6);for(let i=0;i<4;i++)dust(r.x+rnd(-1.9,1.9),r.e+(r.up?.2:.1),.9);sparks(r.x,r.e+(r.up?.1:-.1)*2,7,[2.6,1.7,.9],.16,r.up?.2:3.4,r.up?2.9:6)}
-    if(u>=158&&u<=167){if(!p.dead&&Math.abs(X-r.x)<RW+.3&&(r.up?p.y-.4<r.e:p.y+.4>r.e))hurt();for(const e of G.es)if(!e.gone&&e.k!='b'&&Math.abs(e.x-r.x)<RW+.2&&(r.up?e.y<r.e:e.y>r.e)){e.hp=0;kill(e)}}}
+    if(u>=158&&u<=167){if(!p.dead&&Math.abs(X-r.x)<RW+.3&&(r.up?p.y-.4<r.e:p.y+.4>r.e))hurt();for(const e of G.es){const h=BODY[e.k]?.[1]??0;if(!e.gone&&e.k!='b'&&Math.abs(e.x-r.x)<RW+.45&&(r.up?e.y-h<r.e:e.y+h>r.e)){e.hp=0;kill(e)}}}}
   G.rams=G.rams.filter(r=>!r.gone);G.es=G.es.filter(e=>!e.gone);G.sl=L}
 function ramDraw(){for(const r of G.rams){if(Math.abs(r.x-G.cx)>F.hw+6||r.gone)continue;const u=r.u??0,j=u>126&&u<158?rnd(-.05,.05):0;GFX.put(M.ram,mm(T(r.x+j,r.e,0),S(1,r.up?-1:1,1)));
     const w0=r.t0!=null?92:110;if(u>=w0&&u<164){const k=Math.min(1,(u-w0)/12)*(.7+.3*Math.sin(u*.35)),a=Math.min(r.e,r.to),b=Math.max(r.e,r.to);if(b-a>.3)GFX.sp(1,10,r.x,(a+b)/2,-.4,RW,(b-a)/2,1,.23,.10,.62*k,0,5)}}}
@@ -21,7 +21,7 @@ const pourSt=q=>{if(q.t0!=null){const v=G.t-q.t0;return v<60?v/60:v<q.n?2:0}cons
 function pourStep(){const p=G.p,X=G.cx+p.x,h=G.g.bh;for(const q of[...S2.POUR,...G.pr]){if(Math.abs(q.x-G.cx)>F.hw+5)continue;const s=pourSt(q);if(s==2){if(!q.on){q.on=1;SND.sfx('pour')}if(G.t%2==0&&G.ml.length<170)G.ml.push({x:q.x+rnd(-.07,.07),y:q.y??S2.PY,vx:rnd(-.005,.005),vy:-.07,t:0,s:rnd(.85,1.2)});if(G.t%46==0)SND.sfx('pour')}else q.on=0}G.pr=G.pr.filter(q=>G.t-q.t0<q.n);
   for(const b of G.ml){b.t++;b.vy-=.0062;if(h){const dx=G.cx+h.x-b.x,dy=h.y-b.y,d=Math.hypot(dx,dy),R=h.L.R;if(d<R){const f=(.012+.075*(1-d/R))/Math.max(d,.4);b.vx=(b.vx+dx*f)*.96;b.vy=(b.vy+dy*f+.0040)*.96;if(d<R*.62)b.cap=1;if(d<h.r+.4){b.gone=1;h.fl=Math.max(h.fl,3);h.n+=.1;if(b.t%5==0)SND.sfx('gulp');gravGain(.12);continue}}}
     b.x+=b.vx;b.y+=b.vy;const l=Math.max(lavaY(b.x),floorY(b.x));if(b.y<l+.1||b.t>260){b.gone=1;if(b.t<260&&rnd()<.5){part({t:0,L:1,x:b.x,y:l+.2,z:.2,n:12,s0:1.1,s1:1.7,c:[1.0,.34,.07],a:.8});part({t:3,L:1,x:b.x,y:l+.2,z:.3,vx:rnd(-.10,.10),vy:rnd(.06,.15),g:.008,n:18,s0:.42,s1:.1,sy:.05,c:[2.6,1.0,.25],al:1})}continue}
-    if(!p.dead&&!b.cap&&Math.abs(X-b.x)<.92&&Math.abs(p.y-b.y)<.5)hurt()}
+    if(!p.dead&&!b.cap&&Math.abs(X-b.x)<.92&&Math.abs(p.y-b.y)<.5)hurt();if(!b.cap)smash((e,B)=>Math.abs(e.x-b.x)<B[0]+.1&&Math.abs(e.y-b.y)<B[1]+.1,'dgaw')}
   G.ml=G.ml.filter(b=>!b.gone);if(!p.dead&&p.y<lavaY(X)+.62)hurt()}
 function pourDraw(){for(const b of G.ml){const v=Math.hypot(b.vx,b.vy),a=Math.atan2(b.vy,b.vx),L=.42+v*2.3,c=b.cap?[MINT[0]*1.0,MINT[1]*1.0,MINT[2]*1.0]:[2.5,.80,.12];GFX.sp(1,13,b.x,b.y,.1,L,(b.cap?.20:.40)*b.s,c[0],c[1],c[2],1,a);if(b.t%3==0)GFX.sp(1,0,b.x,b.y,0,1.5,1.5,c[0]*.24,c[1]*.24,c[2]*.24)}
   for(const q of[...S2.POUR,...G.pr]){if(Math.abs(q.x-G.cx)>F.hw+4)continue;const s=pourSt(q),y=q.y??S2.PY,l=Math.max(lavaY(q.x),floorY(q.x));if(!s)continue;const k=Math.min(1,s);GFX.sp(1,0,q.x,y,.6,1.2+k,1.2+k,1.5*k,.55*k,.12*k);if(s<2){GFX.sp(1,10,q.x,(y+l)/2,-.4,.95,(y-l)/2,1,.23,.10,.55*Math.min(1,s*3)*(.7+.3*Math.sin(time*.35)),0,5);if(time%5==0)part({t:0,L:1,x:q.x+rnd(-.1,.1),y,z:.2,vy:-.12,g:.004,n:22,s0:.4,s1:.2,c:[1.6,.6,.12]})}else{GFX.light(q.x,(y+l)/2,1.4,11,5.5,2.1,.5,5);GFX.light(q.x,l+1,1.4,8,4,1.4,.35,4)}}}
@@ -29,10 +29,10 @@ function pourDraw(){for(const b of G.ml){const v=Math.hypot(b.vx,b.vy),a=Math.at
 /* ---- 새 적 ---- */
 Object.assign(STEP,{
   // 톱바퀴 : 바닥이나 천장을 굴러오다가, 가까워지면 불꽃을 튀기며 움츠렸다가 튀어 오른다
-  w(e){const s=e.up?-1:1,g=e.up?ceilY(e.x)-.84:floorY(e.x)+.84,f=free(e);e.sp=lerp(e.sp??.12,e.st==1?.75:.16,.08);e.rot+=e.sp;if(e.cd)e.cd--;
+  w(e){const s=e.up?-1:1,g=rollY(e,e.x)??e.y,f=free(e);e.sp=lerp(e.sp??.12,e.st==1?.75:.16,.08);e.rot+=e.sp;if(e.cd)e.cd--;
     if(e.st==2){e.vy-=.0085*s;e.y+=e.vy*f;e.x-=.10*f;if(solid(e.x,e.y+.8*Math.sign(e.vy))&&e.vy*s>0)e.vy*=-.3;if(e.vy*s<0&&(e.y-g)*s<=0){e.y=g;e.st=0;e.cd=130;dust(e.x,g-.7*s,.6);SND.sfx('tink')}if(e.y<lavaY(e.x)){e.gone=1;boom(e.x,e.y+.3,.8)}return}
-    if(!e.up&&floorY(e.x)<-12){e.st=2;e.vy=.05;return}e.y=lerp(e.y,g,.5);if(e.st==1){e.x-=.02*f;if(time%2==0)sparks(e.x+.3,g-.75*s,1,[2.8,1.8,.8],.16,s>0?.2:3.4,s>0?1.4:4.6);if(++e.w>24){e.st=2;const d=Math.max(.8,(G.p.y-g)*s+.4);e.vy=s*clamp(Math.sqrt(2*.0085*d),.13,.36)}return}
-    e.x-=.072*f;const d=e.x-G.cx-G.p.x;if(!e.cd&&d<6.2&&d>1.6&&!G.p.dead&&e.pk<.1){e.st=1;e.w=0;SND.sfx('saw')}},
+    if(!e.up&&floorY(e.x)<-12){e.st=2;e.vy=.05;return}e.y+=clamp((g-e.y)*.5,-.24,.24);if(e.st==1){e.x-=.02*f;if(time%2==0)sparks(e.x+.3,g-.75*s,1,[2.8,1.8,.8],.16,s>0?.2:3.4,s>0?1.4:4.6);if(++e.w>24){e.st=2;const d=Math.max(.8,(G.p.y-g)*s+.4);e.vy=s*clamp(Math.sqrt(2*.0085*d),.13,.36)}return}
+    const nx=e.x-.072*f,q=rollY(e,nx);if(q!=null){if((q-e.y)*s>.3)e.y+=s*.13;else e.x=nx}/* 턱을 만나면 타고 오르고, 막히면 기다린다 */const d=e.x-G.cx-G.p.x;if(!e.cd&&d<6.2&&d>1.6&&!G.p.dead&&e.pk<.1){e.st=1;e.w=0;SND.sfx('saw')}},
   // 장갑 운반기 : 앞판이 보통 탄을 튕긴다. 모은 한 발이나 중력탄으로만 부서진다
   a(e){e.x-=.045*free(e);e.y=e.y0+Math.sin(e.t*.022+(e.ph||0))*(e.amp??.8);e.c=(e.c||60)+1;if(e.c%190==176&&e.x>G.cx+G.p.x+4&&e.x<G.cx+F.hw&&!(e.pk>.2)){const x=e.x-1.5,y=e.y-.95;fire(x,y,aimP(x,y),.10);flashAt(x,y,.5);SND.sfx('eshot')}},
   // 매달린 드론 : 잠들어 있다가 가까이 가면 깨어나 떨어진다
