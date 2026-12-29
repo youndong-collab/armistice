@@ -30,9 +30,25 @@ Object.assign(STEP,{
   c(e){e.x-=.016*free(e);e.y=floorY(e.x)+.72;e.a=lerp(e.a??0,Math.atan2(floorY(e.x+1)-floorY(e.x-1),2),.12);e.c=(e.c||60)+1;const u=e.c%200;if((u==150||u==172)&&e.x>G.cx+G.p.x+3&&e.x<G.cx+F.hw-.5&&!(e.pk>.2)){const x=e.x-1.0,y=e.y+1.25,n=78,g=.0031,dx=G.cx+G.p.x+(u==172?-2.5:.6)-x;if(!solid(x,y)&&G.eb.length<90){G.eb.push({x,y,vx:clamp(dx/n,-.26,-.03),vy:(G.p.y-y+.5*g*n*n)/n,t:0,g});flashAt(x,y,.7);SND.sfx('lob')}}}});
 Object.assign(DRAW,{
   t(e,put,f,dim){put(M.bar,mm(mmT(e.x,e.y,0),mm(RZ(.10+.05*Math.sin(e.t*.02)),RY(.36))),f);if(dim)return;GFX.sp(1,0,e.x-.25,e.y-1.12,.8,.6,.6,RED[0]*.7,RED[1]*.7,RED[2]*.7);const y0=cabB(e),n=11,P=Array.from({length:n+1},(_,i)=>{const k=i/n;return[cabX(e,k),lerp(y0,e.y-1.05,k)]}),pu=.5+.25*Math.sin(e.t*.12);for(let i=0;i<n;i++){const[a,b]=P[i],[c,d]=P[i+1],L=Math.hypot(c-a,d-b),A=Math.atan2(d-b,c-a);GFX.put(M.tether,mm(mmT((a+c)/2,(b+d)/2,0),mm(RZ(A-1.5708),S(1,L,1))),f);GFX.sp(1,3,(a+c)/2,(b+d)/2,.2,L*.62,.17,1.0*pu,.22*pu,.10*pu,1,A)}},
-  c(e,put,f,dim){const m=mm(mmT(e.x,e.y,0),mm(RZ(e.a||0),RY(.30)));put(M.craw,m,f);if(dim)return;const u=(e.c||0)%200,q=tp(m,[-1.0,.18,.62]);GFX.sp(1,0,q[0],q[1],q[2]+.3,.5,.5,RED[0]*.6,RED[1]*.6,RED[2]*.6);if(u>105&&u<151){const g=tp(m,[-1.0,1.35,0]);GFX.sp(1,0,g[0],g[1],.6,.3+(u-105)/70,.3+(u-105)/70,RED[0],RED[1],RED[2],(u-105)/46)}}});
+  c(e,put,f,dim){const m=mm(mmT(e.x,e.y,0),mm(RZ(e.a||0),RY(.30)));put(M.craw,m,f);if(dim)return;const u=(e.c||0)%200,q=tp(m,[-1.0,.18,.62]);GFX.sp(1,0,q[0],q[1],q[2]+.3,.5,.5,RED[0]*.6,RED[1]*.6,RED[2]*.6);if(u>105&&u<151){const g=tp(m,[-1.0,1.35,0]);GFX.sp(1,0,g[0],g[1],.6,.3+(u-105)/70,.3+(u-105)/70,HOT[0],HOT[1],HOT[2],(u-105)/46)}}});
+
+/* ---- 로켓탄 : 분홍 구슬인 총탄과 달리 가늘고 긴 로켓이 불을 뿜고 연기를 끌며 포물선으로 난다. 맞는 범위는 총탄과 같다 ---- */
+const HOT=[2.1,.78,.20],mortA=b=>Math.atan2(b.vy,b.vx+(b.cap?0:G.v));
+function mortDraw(b){const a=mortA(b),c=Math.cos(a),s=Math.sin(a),k=.72*Math.min(1,.35+b.t/10);GFX.put(b.cap?M.mortc:M.mort,mm(mm(T(b.x,b.y,.5),RZ(a)),mm(RX(.5+b.t*.045),S(k,k,k))));
+  if(b.cap){const v=Math.min(1.6,Math.hypot(b.vx,b.vy)*5);GFX.sp(1,3,b.x-c*.45,b.y-s*.45,.6,.45+v*.4,.15,MINT[0]*.9,MINT[1]*.9,MINT[2]*.9,.9,a);GFX.sp(1,0,b.x,b.y,.7,.8,.8,MINT[0]*.6,MINT[1]*.6,MINT[2]*.6);return}
+  // 연기는 지나온 자리에 그대로 떠 있다. 자리는 포물선을 거꾸로 짚어 구하므로 따로 담아 두지 않는다
+  for(let j=b.t-b.t%3;j>0&&b.t-j<48;j-=3){const n=b.t-j,u=n/48,r=.29+.52*u;if(n<9)continue;GFX.sp(0,2,b.x-(b.vx+G.v)*n,b.y-b.vy*n-b.g*n*(n-1)/2+u*.25,.2,r,r,.050,.043,.040,(1-u)**.6,0,j*1.7)}
+  // 뒤에 깔린 붉은 빛은 검은 몸통에 가려 테두리처럼 보인다. 불꽃은 노즐에서 굵고 뒤로 갈수록 가늘다
+  const f=.88+.12*Math.sin(b.t*1.9),L=.60*f,x=b.x-c*1.84*k,y=b.y-s*1.84*k;GFX.sp(1,0,b.x-c*.3,b.y-s*.3,-.35,1.6,.95,2.3,.32,.08,1,a);GFX.sp(1,9,x-c*L*.64,y-s*L*.64,.5,L,.25,2.6,.66,.12,1,a,b.t*.03);GFX.sp(1,0,x,y,.6,.44*f,.44*f,HOT[0],HOT[1]*.8,HOT[2])}
+const mortEnd=b=>{boom(b.x,b.y+.2,.62);dust(b.x,b.y+.3,.8)};
 
 /* ---- 모형 ---- */
+// 로켓탄 : +x가 앞. 가늘고 긴 단색 몸통, 빛나는 탐지 탄두, 몸통을 따라 낮게 붙은 지느러미, 짧게 잘린 꼬리 날개, 노즐.
+// 맞는 자리(원점)가 앞쪽에 오도록 몸을 뒤로 물려 두었다. H는 띠의 색 : 날아올 때 주황, 중력탄에 붙잡히면 민트
+const mortOf=H=>b=>b.in(-.42,0,0,0,0,0,1,b=>{const D='#1b1f23',G2='#3c4449',N=16,R=.19;b.p(D,.42,.65,0,1).lathe([[-1.28,0],[-1.28,R-.03],[-1.22,R],[.60,R],[.62,R-.012]],N);b.p(G2,.36,.7,0,1).lathe([[.66,R-.012],[.70,R],[.92,.168],[1.16,.115],[1.34,.062]],N);b.p(H,.3,0,6,5).lathe([[1.34,.062],[1.44,.028],[1.48,0]],N);
+  b.p(H,.3,0,4.5,5).lathe([[.615,R-.012],[.615,R+.004],[.665,R+.004],[.665,R-.012]],N);b.p(G2,.4,.7,0,2);for(const x of[-.86,.22])b.lathe([[x,R],[x,R+.012],[x+.07,R+.012],[x+.07,R]],N);
+  b.p('#343b40',.4,.7,0,2).lathe([[-1.44,.11],[-1.44,.175],[-1.28,.13],[-1.28,.11]],N);b.p(H,.3,0,7,5).lathe([[-1.38,0],[-1.38,.12],[-1.33,0]],N);
+  for(let i=0;i<4;i++)b.in(0,0,0,i*1.5708,0,0,1,b=>{b.p(G2,.42,.65,0,1).prism([[.12,.17],[-.02,.275],[-.70,.275],[-.78,.17]],.035,.005).prism([[-.90,.17],[-1.06,.46],[-1.26,.46],[-1.26,.17]],.04,.008);b.p(H,.3,0,3.5,5).in(-1.16,.462,0,0,0,0,1,b=>b.bx(.17,.018,.045))})});
 const rivets=(b,xs,ys,z)=>{b.p(C.steel,.45,.8,0,2);for(const x of xs)for(const y of ys)b.in(x,y,z,0,-R90,0,1,b=>b.lathe([[0,.07],[.05,.05],[.06,0]],6))};
 const locoOf=b=>{b.p(C.dk,.6,.5,0,2).prism([[-9.9,.35],[-9.9,.95],[-.5,.95],[-.1,.35]],2.3,.05);b.p(C.oliv,.55,.45,0,1).prism([[-9.9,.85],[-9.9,3.0],[-9.5,3.45],[-6.6,3.45],[-6.0,4.1],[-2.6,4.1],[-1.0,2.9],[-.15,1.3],[-.35,.8]],3.0,.10);b.p(C.oliv2,.6,.45,0,1).prism([[-9.4,1.15],[-9.4,2.5],[-1.6,2.5],[-.75,1.15]],3.2,.05);
   b.p(C.rust,.65,.5,0,2).prism([[-.9,.1],[-1.0,1.0],[-.1,1.45],[.55,.1]],3.1,.07);b.p(C.haz,.6,.3,0,9).in(.02,.75,1.56,0,0,0,1,b=>b.prism([[-.85,-.55],[-.95,.2],[-.2,.55],[.35,-.55]],.05,0));b.p(C.red,.55,.35,0,1).prism([[-9.7,2.62],[-9.6,2.9],[-1.45,2.9],[-1.2,2.62]],3.08,.02);
@@ -46,7 +62,7 @@ const barOf=b=>{const P=[];for(let i=0;i<=14;i++){const t=i/14;P.push([-1.55+t*3
 const wireOf=b=>{b.p('#77716a',.4,.8,0,2).in(0,0,0,0,0,R90,1,b=>b.lathe([[-.5,.055],[.5,.055]],6));b.p(C.red,.6,.4,0,1).in(0,0,0,0,0,R90,1,b=>b.lathe([[-.10,.055],[-.10,.10],[.10,.10],[.10,.055]],6))};
 const crawOf=b=>{b.p(C.dk,.8,.35,0,2);for(const z of[.58,-.58])b.in(0,-.36,z,0,0,0,1,b=>{b.prism([[-1.25,.05],[-.95,-.34],[.95,-.34],[1.25,.05],[1.0,.28],[-1.0,.28]],.42,.05);b.p(C.steel,.5,.7,0,2);for(const x of[-.8,-.27,.27,.8])b.in(x,-.05,.22,0,-R90,0,1,b=>b.lathe([[-.02,.22],[.05,.2],[.05,0]],10));b.p(C.dk,.8,.35,0,2)});b.p(C.oliv,.55,.45,0,1).prism([[-1.2,-.12],[-.95,.38],[.2,.52],[1.05,.35],[1.15,-.1]],1.15,.08);b.p(C.haz,.6,.3,0,9).in(0,0,.59,0,0,0,1,b=>b.bx(1.7,.14,.03));b.p(C.dk,.4,.6).in(-1.0,.18,0,0,0,.45,1,b=>b.bx(.12,.2,1.0));b.p(RED,.3,0,4.5,5).in(-1.07,.18,0,0,0,.45,1,b=>b.bx(.03,.08,.85));
   b.p(C.gra,.4,.8,0,2).in(.1,.45,0,0,0,2.27,1,b=>b.lathe([[-.35,.34],[.3,.30],[.3,.22],[1.35,.20],[1.35,.28],[1.6,.28],[1.6,.15],[1.2,.13]],14));b.p(C.steel,.4,.8,0,2);for(const z of[.32,-.32])b.tube([[-.75,.35,z],[-.45,.95,z*.6]],.05,5);b.p('#54493a',.7,.3,0,6).in(.75,.58,0,0,0,0,1,b=>b.box(.5,.35,.9,.04))};
-Object.assign(M,{tl:new Mesh(1,locoOf),tc:new Mesh(4,carOf),tw:new Mesh(24,wheelOf),bar:new Mesh(6,barOf),tether:new Mesh(110,wireOf,{shadow:0}),craw:new Mesh(5,crawOf)});
+Object.assign(M,{tl:new Mesh(1,locoOf),tc:new Mesh(4,carOf),tw:new Mesh(24,wheelOf),bar:new Mesh(6,barOf),tether:new Mesh(110,wireOf,{shadow:0}),craw:new Mesh(5,crawOf),mort:new Mesh(12,mortOf([1,.45,.12])),mortc:new Mesh(12,mortOf(MINT))});
 
 /* ---- 조차장 ---- */
 const boxcar=(b,l=6.4,h=3.3,d=3,c='#4c3a30')=>{b.p(c,.75,.4,0,2).box(l,h,d,.06);b.p(C.dk,.7,.5,0,2);for(let x=-l/2+.4;x<l/2;x+=.78)b.in(x,0,d/2+.03,0,0,0,1,b=>b.bx(.12,h-.1,.1));b.p('#15130f',1).in(.2,-.15,d/2+.05,0,0,0,1,b=>b.bx(1.5,h-.8,.06));b.p(C.rust,.7,.5,0,2).in(0,h/2+.08,0,0,0,0,1,b=>b.bx(l+.2,.16,d+.2));b.p(C.dk,.6,.6,0,2);for(const s of[-1,1])for(const k of[-.45,.45])b.in(s*l*.32+k,-h/2-.35,d/2-.2,0,-R90,0,1,b=>b.lathe([[-.1,.42],[.08,.42],[.08,0]],10))};
