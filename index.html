@@ -23,13 +23,13 @@ body{position:fixed;inset:0}
 #hud::before{content:"";position:absolute;inset:0 0 auto;height:18%;background:linear-gradient(#040708a0,#04070800)}
 #l{position:absolute;left:4%;top:4%}#ships{display:flex;gap:.45em;height:1em}#ships svg{height:.95em;fill:var(--m)}#score{font-size:1.25em;font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums;line-height:1.35}
 #pw,#sw,#gw{font-size:.72em;font-weight:700;color:#d5dcd6;display:flex;gap:.3em;align-items:center}#pw u,#sw u,#gw u{width:1.1em;height:.5em;background:#9ff3d622;box-shadow:inset 0 0 0 1px #9ff3d655}#pw u.f,#sw u.f,#gw u.f{background:var(--m)}#gw b{display:block;height:100%;background:#9ff3d690}
-#r{position:absolute;right:calc(4% + 3.6em);top:4%;text-align:right}#r small{display:block;font-size:.68em;color:#d2dcd6b0}#km{font-size:1.15em;font-weight:800;color:var(--m);font-variant-numeric:tabular-nums}
+#r{position:absolute;right:calc(4% + 3.6em);top:4%;text-align:right;transition:opacity .4s}#r.off{opacity:0}#r small{display:block;font-size:.68em;color:#d2dcd6b0}#km{font-size:1.15em;font-weight:800;color:var(--m);font-variant-numeric:tabular-nums}
 #pk{position:absolute;left:50%;bottom:2.4%;transform:translateX(-50%);display:flex;align-items:center;gap:1.6em}#ck{display:grid;grid-template-columns:auto 1fr;gap:.25em .5em;align-items:center;font-size:.82em;font-weight:700}#ck span{color:#d5dcd6}
 #pk kbd{font:800 .85em/1.5 sans-serif;min-width:1.6em;text-align:center;border:1px solid #9ff3d6a0;border-radius:.25em;background:#0a1010b0;color:var(--m)}#ch{grid-column:1/3;position:relative;width:13em;height:.75em;background:#080c0c90;border:1px solid #9ff3d670}#ch.full{box-shadow:0 0 1em #9ff3d6}#chb{position:absolute;inset:2px;background:var(--m);transform:scaleX(0);transform-origin:left}#ch.full #chb{background:#fff}
 #gv{display:grid;grid-template-columns:auto 1fr;column-gap:.55em;text-align:left;align-items:center;line-height:1.15;min-width:9.6em}#gv i{grid-row:1/3;width:calc(var(--u)*11.5);height:calc(var(--u)*11.5);border-radius:50%;display:grid;place-content:center;font:900 1.25em/1 sans-serif;color:#fff;background:radial-gradient(#020404 56%,#0000 59%),conic-gradient(#9ff3d6 var(--k,360deg),#9ff3d62c 0)}#gv b{align-self:end;font-weight:800}#gv small{align-self:start;font-size:.78em;font-weight:700;color:var(--m)}
 #gv.rdy i{box-shadow:0 0 1.1em #9ff3d6,0 0 .3em #fff;animation:rd .5s}#gv.low i{color:#ffffff60}#gv.low b,#gv.low small{color:#c5cfc980}#gv.on i{background:radial-gradient(#1d4a3e 56%,#0000 59%),conic-gradient(#fff var(--k,360deg),#ffffff38 0)}#gv.on small{color:#fff}@keyframes rd{0%{transform:scale(1.35)}to{transform:none}}
 #boss{position:absolute;left:50%;top:9%;width:44%;transform:translateX(-50%);opacity:0;transition:opacity .4s;font-weight:800;font-size:.82em;color:#ffb39c}#boss.on{opacity:1}#boss div{height:.55em;margin-top:.25em;background:#0a0808a0;border:1px solid #ffbeaa70;padding:1px}#bhp{display:block;height:100%;background:#e2583c;transform-origin:left}#bop{position:absolute;right:0;top:0;color:#ffd08a;opacity:0}#bop.on{opacity:1;animation:bl .4s infinite alternate}@keyframes bl{to{opacity:.45}}
-#msg{position:absolute;left:0;right:0;top:15.5%;text-align:center;opacity:0;transition:opacity .35s;display:grid;gap:.1em}#msg.on{opacity:1}#msg b{font-size:.95em;font-weight:700;letter-spacing:.35em;text-indent:.35em;color:var(--m)}#msg span{font-size:1.75em;font-weight:900}
+#msg{position:absolute;left:0;right:0;top:15.5%;text-align:center;opacity:0;transition:opacity .35s;display:grid;gap:.1em}#msg.on{opacity:1}#msg b{font-size:.95em;font-weight:700;letter-spacing:.35em;text-indent:.35em;color:var(--m)}#msg span{font-size:1.75em;font-weight:900}#msg small{font-size:.85em;font-weight:700;color:#d5dcd6}
 #toast{position:absolute;left:0;right:0;bottom:19%;text-align:center;font-weight:700;font-size:.9em;opacity:0;transition:opacity .25s}#toast.on{opacity:1}
 #warn{position:absolute;left:0;right:0;top:33%;padding:.7em 0 .9em;text-align:center;opacity:0;transition:opacity .3s;background:linear-gradient(90deg,#0000,#5c140cc0 25%,#5c140cc0 75%,#0000);display:grid;gap:.05em}#warn.on{opacity:1}#warn i{font-style:normal;font-weight:800;font-size:.8em;letter-spacing:.8em;text-indent:.8em;color:#ff9a78;animation:bl .45s infinite alternate}#warn b{font-size:2em;font-weight:900}#warn span{font-size:.85em;color:#ffcdb8}
 #talk{position:absolute;left:0;right:0;top:20%;text-align:center;opacity:0;transition:opacity .5s;font-size:1.35em;font-weight:700;pointer-events:none;text-shadow:0 0 .5em #000,0 0 .2em #000}#talk.on{opacity:1}#talk b{display:block;font-size:.62em;color:var(--m);letter-spacing:.2em;margin-bottom:.2em}
@@ -43,7 +43,7 @@ body{position:fixed;inset:0}
 #ui.title{justify-content:flex-end;background:linear-gradient(90deg,#0508098c,#0508092e 60%),linear-gradient(#0000 40%,#050809d8);padding-bottom:3%}
 #ui.title .row.main{gap:.8em}#ui.title .opt button{min-width:11em}#ui button.sub2{font-size:1.2em;font-weight:800;padding:.6em 1.7em;color:var(--m);background:#0b1213c0;border-color:#9ff3d690}
 #ui.guide,#ui.epi{justify-content:center}#ui.guide{gap:.9em;background:#060809e0}.gd{display:grid;grid-template-columns:1.15fr 1fr;gap:0 2.6em;text-align:left;max-width:50em}.gd h3{margin:.55em 0 .15em;font-size:.95em;font-weight:800;color:var(--m)}.gd section>h3:first-child{margin-top:0}#ui .gd dl{width:auto;gap:.5em}#ui .gd dl div{display:grid;grid-template-columns:6.2em 1fr;gap:.6em;justify-content:start}#ui .gd dd{font-weight:600}.gd .it{display:flex;gap:.5em;align-items:center;margin-top:.1em}.gd svg{width:2em;height:1.25em;flex:none}#ui kbd{font:800 .85em/1.5 sans-serif;padding:0 .45em;border:1px solid #9ff3d6a0;border-radius:.25em;background:#0a1010b0;color:var(--m)}
-#ui.pass{inset:27% 0 auto;gap:.15em;padding:1.3em 0 1.4em;background:linear-gradient(90deg,#0000,#050809b8 28%,#050809b8 72%,#0000);pointer-events:none;animation:fi .5s both;transition:opacity .4s;overflow:hidden}#ui.pass.off{opacity:0;animation:none}#ui .ln{font-size:.85em;color:#d5dcd6d0}@keyframes fi{from{opacity:0}}
+#ui.pass{inset:27% 0 auto;gap:.15em;padding:1.3em 0 1.4em;background:linear-gradient(90deg,#0000,#050809b8 28%,#050809b8 72%,#0000);pointer-events:none;animation:fi .5s both;transition:opacity .4s;overflow:hidden}#ui.pass.off{opacity:0;animation:none}#lf{font-size:1.25em;font-weight:900;font-variant-numeric:tabular-nums}#ui .ln{font-size:.85em;color:#d5dcd6d0}@keyframes fi{from{opacity:0}}
 #ui.epi{justify-content:flex-end;gap:.55em;background:linear-gradient(#0000 38%,#050809c8);padding-bottom:3%}#ui.epi #logo{animation:fi 1.6s both}#ui.epi>:not(#logo){animation:fi 1s 2.4s both}#ui.epi dl{display:flex;flex-wrap:wrap;gap:.2em 1.8em;justify-content:center;width:auto}#ui.epi dl div{gap:.5em}
 #w::after{content:"";position:absolute;inset:0;pointer-events:none;border:0 solid #000;transition:border-width .9s}.cine#w::after{border-width:calc(var(--u)*8.5) 0}.cine #fps,.end #fps{display:none}.cine #talk{top:auto;bottom:14%}
 #cap{position:absolute;left:0;right:0;bottom:13%;z-index:2;text-align:center;opacity:0;transition:opacity .6s;font-size:1.3em;font-weight:700;pointer-events:none;text-shadow:0 0 .5em #000,0 0 .2em #000}#cap.on{opacity:1}#cap b{display:block;font-size:.62em;color:var(--m);letter-spacing:.2em;margin-bottom:.15em}
@@ -59,7 +59,7 @@ body{position:fixed;inset:0}
 <body>
 <div id="w">
 <canvas id="c"></canvas>
-<div id="hud"><div id="l"><div id="ships"></div><div id="score">0</div><div id="pw"></div><div id="sw"></div><div id="gw"></div></div><div id="r"><small>종전 명령 전달까지</small><div id="km"></div></div><div id="boss"><span>굴착 포대 「7호」</span><span id="bop">노심 노출</span><div><b id="bhp"></b></div></div><div id="pk"><div id="ck"><kbd>X</kbd><span>모으기</span><div id="ch"><b id="chb"></b></div></div><div id="gv"><i>C</i><b>중력탄</b><small></small></div></div><div id="msg" role="status"></div><div id="toast" role="status"></div><div id="warn"></div></div>
+<div id="hud"><div id="l"><div id="ships"></div><div id="score">0</div><div id="pw"></div><div id="sw"></div><div id="gw"></div></div><div id="r"><small id="kl"></small><div id="km"></div></div><div id="boss"><span>굴착 포대 「7호」</span><span id="bop">노심 노출</span><div><b id="bhp"></b></div></div><div id="pk"><div id="ck"><kbd>X</kbd><span>모으기</span><div id="ch"><b id="chb"></b></div></div><div id="gv"><i>C</i><b>중력탄</b><small></small></div></div><div id="msg" role="status"></div><div id="toast" role="status"></div><div id="warn"></div></div>
 <div id="talk" role="status"></div><div id="fps"></div>
 <button id="pb" type="button" aria-label="일시정지">❚❚</button>
 <div id="be" class="tb" role="button" aria-label="중력탄"><span>중력탄</span><small></small></div>
@@ -71,26 +71,26 @@ body{position:fixed;inset:0}
 <script src="js/math.js?v=aa5973adb4"></script>
 <script src="js/gl.js?v=0bf678fddb"></script>
 <script src="js/models.js?v=8218651bfe"></script>
-<script src="js/level.js?v=1d68786ac6"></script>
-<script src="js/factory.js?v=6a3e341f32"></script>
+<script src="js/level.js?v=74af445d83"></script>
+<script src="js/factory.js?v=734132561c"></script>
 <script src="js/audio.js?v=32efce04e3"></script>
 <script src="js/foes.js?v=e4193ff0c8"></script>
 <script src="js/factoryfoes.js?v=1d5527b5da"></script>
 <script src="js/trench.js?v=5bf29ab7ad"></script>
 <script src="js/mill.js?v=2849f5c85c"></script>
 <script src="js/water.js?v=4dc306fcf8"></script>
-<script src="js/city.js?v=6307734fae"></script>
+<script src="js/city.js?v=50cc6f430d"></script>
 <script src="js/seafoes.js?v=8dae036b71"></script>
 <script src="js/rescue.js?v=97680eeb70"></script>
-<script src="js/lift.js?v=1744d3ee77"></script>
+<script src="js/lift.js?v=12f28e027c"></script>
 <script src="js/webfoes.js?v=30b6bf1ad7"></script>
 <script src="js/loom.js?v=6dc494fe6d"></script>
-<script src="js/post.js?v=1bb6dd17f7"></script>
+<script src="js/post.js?v=88f6ca4227"></script>
 <script src="js/postfoes.js?v=82b225851d"></script>
 <script src="js/command.js?v=329a3fbbde"></script>
 <script src="js/block.js?v=d092b17e68"></script>
 <script src="js/grav.js?v=f41a36cc45"></script>
 <script src="js/ending.js?v=6fe6f87eb6"></script>
-<script src="js/game.js?v=1a01da38e2"></script>
+<script src="js/game.js?v=750f86e39e"></script>
 </body>
 </html>

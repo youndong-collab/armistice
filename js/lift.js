@@ -165,5 +165,5 @@ const SKY4=['h0','h1','hg','disc','cloud','vac'],env=cx=>{const e=mix(mix(L0,L1,
 const grp=(f,J)=>J.map(j=>()=>{const n=GFX.fixed.length,m=LAMPS.length;j();for(const s of GFX.fixed.slice(n))s.g=f((s.x0+s.x1)/2);for(const l of LAMPS.slice(m))l.g=f(l[0])}),low=x=>x<100?1:3;
 const G0=x=>x<SX+SW?FL(Math.min(x,SA)):-7.4,G1=x=>x>E-6.4&&x<E+5.4?-12:-SW,G2=x=>x<E+SW?-30:FL(x-D),C0=x=>ceil(x),C1=x=>x<SX+6?14:SW,C2=()=>30;
 let tb=null;const side=()=>{const p=phOf();return p<2?0:p==2?1:2},setTab=()=>{tb=tb||[[G0,C0],[G1,C1],[G2,C2]].map(([f,c])=>tabOf(f,c));TB=tb[side()]};
-return{n:4,name:'궤도 승강기',X0,X1:X1+D,CE:CE+D,floor:G0,ceil:C0,top:x=>[G0,G1,G2][side()](x),SL,side,setTab,HOLE,km:[1675,1520],rain,plate:plate4,draw,glow:()=>[.12,.05],env,gm:gmAt,roll:rollOf,lampAt,
+return{n:4,name:'궤도 승강기',X0,X1:X1+D,CE:CE+D,floor:G0,ceil:C0,top:x=>[G0,G1,G2][side()](x),SL,side,setTab,HOLE,km:[150,1],leg:cx=>phOf()<1?['승강로까지',SX-cx]:phOf()<4?['상층 승강장으로','올라가는 중']:['구역 끝까지',CE+D-cx],rain,plate:plate4,draw,glow:()=>[.12,.05],env,gm:gmAt,roll:rollOf,lampAt,
   jobs:()=>[...grp(low,[...slices(X0,SA,slice),...slices(SB-6,X1,slice),split(props,X0,X1),solo(farLow,-999,HA,0),solo(farHigh,SB,1999,0)]),...grp(()=>2,[...slices(SX-42.2,E+26,tube),split(tubeProps,SX,E)])],inside:(x,z)=>x>HA&&x<E+SW&&z>ZB,smoke:x=>x<HA-4}})();

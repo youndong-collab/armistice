@@ -120,5 +120,5 @@ function draw(cx){const W=F.hw+5,b=G&&G.boss,run=b&&b.calm?1-b.calm:1;if(!G||run
 let clk=0;
 const E0={key:[1.15,1.16,1.18],rim:[1.6,.68,.32],a0:[.070,.048,.036],a1:[.130,.160,.185],h0:[.082,.086,.086],h1:[.018,.026,.032],hg:[.46,.135,.034],ash:1,disc:1},E1={key:[.66,.80,.84],rim:[1.05,.66,.40],a0:[.052,.048,.042],a1:[.088,.124,.140],h0:[.030,.047,.052],h1:[.010,.017,.021],hg:[.085,.042,.020],ash:.22,disc:0},E2={key:[.62,.60,.56],rim:[1.9,.72,.24],a0:[.200,.085,.032],a1:[.085,.092,.095],h0:[.090,.050,.034],h1:[.020,.018,.018],hg:[.46,.15,.036],ash:.2,disc:0},E3={...E0,key:[1.0,1.0,1.04],rim:[1.7,.74,.34],a0:[.082,.056,.040],a1:[.120,.140,.160]};
 const mix=(a,b,k)=>{const r={};for(const i in a)r[i]=Array.isArray(a[i])?a[i].map((v,j)=>lerp(v,b[i][j],k)):lerp(a[i],b[i],k);return r};
-return{n:2,name:'멈추지 않는 공장',X0,X1,CE,floor,ceil,top:FL,SLABS,km:[1985,1830],IN,PA,PB,SA,SB,YA,YB,PY,RT,RAMS,POUR,HANG,lava,draw,
+return{n:2,name:'멈추지 않는 공장',X0,X1,CE,floor,ceil,top:FL,SLABS,km:[1582,1062],IN,PA,PB,SA,SB,YA,YB,PY,RT,RAMS,POUR,HANG,lava,draw,
   env:cx=>mix(mix(mix(E0,E1,sst(-6,12,cx)),E2,Math.max(.35*rise(cx,78,88,128,140),rise(cx,136,148,172,182))),E3,rise(cx,176,188,236,248)),jobs:()=>[...slices(X0,X1,slice),split(props,X0,X1),splitz(far,-130,X1+60)],inside:x=>x>IN&&!(x>YA&&x<YB),smoke:x=>x<IN-6||x>YA+6&&x<YB-6}})();

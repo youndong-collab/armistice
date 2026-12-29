@@ -105,7 +105,7 @@ const split=(f,x0,x1,w=32)=>()=>{const b=new B(),n=Math.ceil((x1-x0)/w),K=Array.
 // 먼 풍경 : 깊이마다 층을 나누고, 깊을수록 넓게 보이는 만큼 여유를 둔다. 아주 먼 것은 늘 그린다
 const splitz=(f,x0,x1,w=46)=>()=>{const b=new B(),n=Math.ceil((x1-x0)/w),D=[28,55,80,1e9],K=D.map(()=>Array.from({length:n},()=>new B())),a=b.a;f(b);for(let i=0;i<a.length;i+=48){const z=-Math.min(a[i+2],a[i+18],a[i+34]),l=D.findIndex(d=>z<=d+.5),k=K[l][l==3?0:clamp(((a[i]+a[i+16]+a[i+32])/3-x0)/w|0,0,n-1)].a;for(let j=i;j<i+48;j++)k.push(a[j])}
   K.forEach((L,l)=>L.forEach((b,i)=>{if(!b.a.length)return;let p=1e9,q=-1e9;for(let j=0;j<b.a.length;j+=16){p=Math.min(p,b.a[j]);q=Math.max(q,b.a[j])}const m=l==3?999:2+26*Math.max(0,(37.6+D[l])/37.6-1.35);GFX.addFixed(b,p-m,q+m,0)}))};
-const STG=[null,{n:1,name:'재가 내리는 참호',X0,X1,CE,floor:floorAt,ceil:ceilAt,top:x=>topAt(x,-.2),SLABS:[...SLABS,...YSL],muf:[BK0,BK1],km:[2140,1985],env:()=>ENV1,
+const STG=[null,{n:1,name:'재가 내리는 참호',X0,X1,CE,floor:floorAt,ceil:ceilAt,top:x=>topAt(x,-.2),SLABS:[...SLABS,...YSL],muf:[BK0,BK1],km:[2139,1583],env:()=>ENV1,
   jobs:()=>[...slices(X0,X1,(a,z)=>{const b=new B();chunk(b,a,z);GFX.addFixed(b,a-2,z+2,1)}),split(props,X0,X1),solo(gunOf,48,96,1),split(yardOf,90,192,26),split(nomansOf,228,300,24),...farJobs(),solo(farOf,-999,999,0)],
   inside:(x,z)=>x>BK0&&x<BK1&&z>ZB,smoke:x=>x<BK0-3||x>BK1+3}];
 let Z=STG[1];
