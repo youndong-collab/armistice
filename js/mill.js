@@ -19,7 +19,7 @@ const magU=m=>{const u=(G.t+m.ph)%MT;return!m.off&&u<230&&G.mb&&!G.mb.done&&G.mb
 const wreck=(m,vy=0)=>{G.wr.push({x:m.x,y:WY,vx:0,vy,t:0,rot:m.x*1.7,vr:rnd(-.03,.03)});m.off=1};
 function magStep(){const p=G.p,X=G.cx+p.x,h=G.g.bh;for(const m of G.mg){const u=magU(m);G.sl.push([m.x-1.25,m.x+1.25,MY-.35,18]);if(u==230)m.off=0;if(!m.off&&u<206)G.sl.push([m.x-1.15,m.x+1.15,WY-1.0,MY]);if(Math.abs(m.x-G.cx)>F.hw+3)continue;
     if(u==150&&!m.off)SND.sfx('creak');if(u==206&&!m.off){SND.sfx('magoff');wreck(m)}if(h&&!m.off&&u<206&&Math.hypot(G.cx+h.x-m.x,h.y-WY)<h.L.R*.7)wreck(m)}
-  for(const w of G.wr){w.t++;w.vy-=.0074;if(h){const dx=G.cx+h.x-w.x,dy=h.y-w.y,d=Math.hypot(dx,dy),R=h.L.R;if(d<R){const f=(.012+.05*(1-d/R))/Math.max(d,.4);w.vx=(w.vx+dx*f)*.95;w.vy=(w.vy+dy*f+.0062)*.95;if(d<R*.7)w.cap=1;w.s=clamp((d-h.r)/2.4,.15);if(d<h.r+.5){w.gone=1;h.n+=2;h.fl=8;SND.sfx('suckbig');addScore(300);gravGain(4);continue}}}
+  for(const w of G.wr){w.t++;w.vy-=.0074;if(h){const dx=G.cx+h.x-w.x,dy=h.y-w.y,d=Math.hypot(dx,dy),R=h.L.R;if(d<R){const f=(.012+.05*(1-d/R))/Math.max(d,.4);w.vx=(w.vx+dx*f)*.95;w.vy=(w.vy+dy*f+.0062)*.95;if(d<R*.7)w.cap=1;w.s=clamp((d-h.r)/2.4,.15);if(d<h.r+.5){w.gone=1;h.n+=2;h.fl=8;SND.sfx('suckbig');addScore(300);continue}}}
     w.x+=w.vx;w.y+=w.vy;w.rot+=w.vr;const f=Math.max(floorY(w.x),lavaY(w.x));if(w.y<f+.7){w.gone=1;SND.sfx(lavaY(w.x)>-90?'grind':'slam');shake(5);for(let i=0;i<5;i++)dust(w.x+rnd(-1.6,1.6),f+.5,1.1);for(let i=0;i<4;i++)rockP(w.x,f+.6);continue}
     if(w.cap)continue;if(!p.dead&&Math.hypot((X-w.x)*.85,p.y-w.y)<1.45)hurt();for(const e of G.es)if(!e.gone&&!'bx'.includes(e.k)&&Math.hypot(e.x-w.x,e.y-w.y)<1.7){e.hp=0;kill(e)}for(const s of G.sb)if(!s.gone&&Math.hypot(s.x-w.x,s.y-w.y)<1.3){s.gone=1;sparks(s.x,s.y,2,[2.4,1.8,1],.12,1.6,4.7);SND.sfx('tink')}}
   G.wr=G.wr.filter(w=>!w.gone)}
@@ -119,14 +119,14 @@ function scrapOf(b){seed(733);const{YA,YB,SA,SB}=S2,top=S2.top;
 
 /* ---- 물결표 ---- */
 const weldr=(x,a0,a1)=>foe('k',x,S2.ceil(x)-1.15,{a0,a1,cd:70});
-const EV2=[[4,()=>wave(5,2.6,'sine',{sh:0})],[9,()=>wave(4,-2.4,'sine',{odd:1})],[13,()=>gold(.6)],[16,()=>saw(0)],[18,()=>toast('톱바퀴는 움츠렸다가 튀어 오릅니다',170)],[21,()=>wave(4,4.2,'dive',{gap:28})],[25,()=>{carr(.8);toast('앞판이 두꺼운 적은 모은 한 발이나 중력탄으로',220)}],[30,()=>{saw(1);saw(0,50)}],
+const EV2=[[4,()=>wave(5,2.6,'sine',{sh:0})],[9,()=>wave(4,-2.4,'sine',{odd:1})],[11,()=>core(1.4,3)],[13,()=>gold(.6)],[16,()=>saw(0)],[18,()=>toast('톱바퀴는 움츠렸다가 튀어 오릅니다',170)],[21,()=>wave(4,4.2,'dive',{gap:28})],[25,()=>{carr(.8);toast('앞판이 두꺼운 적은 중력탄이나 꿰뚫는 탄(화력 4단계)으로',220)}],[30,()=>{saw(1);saw(0,50)}],
   [33,()=>say('조립 라인','붉은 기둥이 서면 프레스가 내려옵니다',170)],[39,()=>wave(4,-1.5,'sine',{amp:1.6,sh:0})],[44,()=>gold(1)],[48,()=>{wave(5,1.6,'sine',{amp:2})}],[54,()=>carr(-1.2)],[59,()=>{saw(0);wave(3,2.6,'dive',{gap:30})}],[65,()=>gold(-1)],[69,()=>{wave(5,0,'sine',{amp:2.4,odd:1})}],
   // 압연장
   [77,()=>say('압연장','붉은 띠가 뜬 높이로 달군 강판이 지나갑니다',180)],[81,()=>hot(1)],[86,()=>wave(4,-3.6,'sine',{amp:.7,sh:0})],[89,()=>{hot(0);hot(2,66)}],[94,()=>gold(.2)],[97,()=>hot(1)],[101,()=>wave(4,3.6,'sine',{amp:.8,odd:1})],[105,()=>{hot(0);hot(2,60)}],[108,()=>saw(0)],[114,()=>{hot(1);hot(0,64)}],[117,()=>wave(4,.4,'sine',{amp:1.2})],[122,()=>{hot(2);hot(0,50)}],[125,()=>carr(-.4,{amp:.5})],[131,()=>{hot(2);hot(1,50)}],[134,()=>gold(-3)],
   // 주조장
   [137,()=>say('주조장','중력탄은 쇳물도 빨아들입니다',170)],[141,()=>wave(5,4,'sine',{amp:1.4})],[148,()=>{say('쇳물이 차오릅니다','위로 피하세요',150);SND.sfx('alarm')}],[153,()=>wave(4,5,'dive',{gap:26})],[157,()=>gold(4)],[161,()=>carr(2.6,{amp:1.4})],[166,()=>wave(5,3.4,'sine',{amp:2,odd:1})],
   // 고철 처리장
-  [174,()=>say('고철 처리장','자석이 고철을 놓습니다. 아래에 서지 마세요',180)],[180,()=>wave(5,1.4,'sine',{amp:1.8,odd:1})],[186,()=>gold(-1)],[191,()=>wave(4,3.4,'dive',{gap:26})],[197,()=>{saw(0);wave(4,0,'sine',{amp:1.6})}],[202,()=>say('분쇄기','아래로 내려가지 마세요',120)],[209,()=>{G.mb=giNew()}],[217,()=>wave(4,1,'sine',{amp:2,sh:0})],[222,()=>gold(1.5)],[227,()=>carr(-.6,{amp:1.4})],[234,()=>wave(5,2.2,'sine',{amp:1.8})],
+  [174,()=>say('고철 처리장','자석이 고철을 놓습니다. 아래에 서지 마세요',180)],[180,()=>wave(5,1.4,'sine',{amp:1.8,odd:1})],[183,()=>core(1.6)],[186,()=>gold(-1)],[191,()=>wave(4,3.4,'dive',{gap:26})],[197,()=>{saw(0);wave(4,0,'sine',{amp:1.6})}],[202,()=>say('분쇄기','아래로 내려가지 마세요',120)],[209,()=>{G.mb=giNew()}],[217,()=>wave(4,1,'sine',{amp:2,sh:0})],[218,()=>core(1)],[222,()=>gold(1.5)],[227,()=>carr(-.6,{amp:1.4})],[234,()=>wave(5,2.2,'sine',{amp:1.8})],
   [241,()=>saw(0)],[247,()=>say('프레스 통로','위아래가 번갈아 닫힙니다',150)],[253,()=>wave(4,3.2,'sine',{amp:.6})],[257,()=>{wave(4,-1.6,'sine',{amp:.7,odd:1});gold(3)}],[263,()=>saw(0)],[268,()=>{carr(.8,{amp:2})}],[273,()=>{wave(5,1,'sine',{amp:2.6})}],
   [281,()=>say('제1조립실','기계음이 가까워집니다',130)],[286,()=>{saw(0);saw(1,40);gold(1)}],[292,()=>{carr(3.6);carr(-3)}],[299,()=>wave(6,.6,'sine',{amp:3.2,gap:15})]];
 const SENT2=[[24,1],[52,0],[76.4,1],[94,0],[109,0],[130.5,0],[144.6,0],[185,0],[196.5,0],[212,0],[235.5,0],[252,1],[259,0],[276,1],[288,0],[292,1],[303,0]],WELD=[[112,104.6,120.6],[134,127.4,139.4]];

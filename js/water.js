@@ -20,7 +20,7 @@ function seaStep(){const p=G.p,X=G.cx+p.x,h=G.g.bh,E=Z.swell(G.cx);SEA.lv=lerp(S
     if(G.wet){if(G.t%4==0)bubble(X-1.7,p.y,1,.8)}else if(p.y-y<1.3&&G.t%3==0)part({t:3,L:1,x:X-1.2+rnd(-.4,.4),y,z:rnd(-.3,.5),vx:-rnd(.02,.09),vy:rnd(.04,.10),g:.007,n:20,s0:.22,s1:.08,sy:.03,c:DROP,al:1,a:.7})}
   if(!!G.wet!=!!G.muW){G.muW=G.wet;SND.muf(G.wet?2:0)}
   // 내 탄 : 드나들 때 물이 튄다
-  for(const s of G.sb){const w=s.y<waterY(s.x);if(s.w!=null&&s.w!=w)splash(s.x,s.big!=null?1.2:.3);s.w=w;if(w&&s.t%(s.big!=null?2:6)==0)bubble(s.x-.6,s.y,1,.5)}}
+  for(const s of G.sb){const w=s.y<waterY(s.x);if(s.w!=null&&s.w!=w)splash(s.x,s.hv?.8:.3);s.w=w;if(w&&s.t%(s.hv?3:6)==0)bubble(s.x-.6,s.y,1,.5)}}
 
 /* ---- 비, 그리고 물속에 떠다니는 것 ---- */
 const mr=(a,b)=>a+Math.random()*(b-a),RAIN=Array.from({length:150},()=>({x:mr(-1,1),y:mr(0,1),z:mr(-34,12),v:mr(.8,1.25)})),MOTE=Array.from({length:60},()=>({x:mr(-1,1),y:mr(0,1),z:mr(-4,2),o:mr(0,6),r:mr(.02,.05)})); // rnd를 쓰면 1구역의 재가 놓이는 자리가 바뀐다

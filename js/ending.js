@@ -41,7 +41,7 @@ const SCN=[
   in(){L=[]},go(t){G.off=.45+.4*sst(0,300,t);if(t==NT)epi()},
   // 녹슨 철모 곁의 싹에서 시작해, 참호 위로 올라서면 흰 깃발을 단 전령기가 떠 있다
   view(t){const k=sst(90,430,t),q=k*k*(3-2*k),y0=topAt(X1,Z1),cx=lerp(X1-.2,X1-6.5,q),d=sst(0,420,t);GFX.put(spr,mm(T(X1,y0-.02,Z1),mm(RZ(Math.sin(time*.03)*.05),S(1.15,1.15,1.15))));
-   const f=sst(150,470,t),sx=lerp(cx-F.hw*1.5,cx+F.hw*.50,f),sy=lerp(3.2,-1.7,f)+Math.sin(time*.017)*.3;if(f>0)drawShip(sx,sy,Math.sin(time*.017+1.4)*.10-(1-f)*.25,0,lerp(1.0,1.45,f),-.36,{...HOV,x:.12+4.4*f*(1-f),y:Math.cos(time*.017)*.2*f-1.2*f*(1-f)});
+   const f=sst(150,470,t),sx=lerp(cx-F.hw*1.5,cx+F.hw*.50,f),sy=lerp(3.2,-1.7,f)+Math.sin(time*.017)*.3;if(f>0)drawShip(sx,sy,Math.sin(time*.017+1.4)*.10-(1-f)*.25,lerp(1.0,1.45,f),-.36,{...HOV,x:.12+4.4*f*(1-f),y:Math.cos(time*.017)*.2*f-1.2*f*(1-f)});
    return{cx,eye:[cx,lerp(y0+1.0,1.35,q),lerp(Z1+6.4,37.6,q)],at:[cx,lerp(y0+.62,.1,q),0],mood:.42,env:mix(ENV1,DAWN,.35+.65*d),disc:[.235,.075+.03*d],glow:[.24,1.25]}}}];
 const dim=(e,k)=>({...e,key:e.key.map(v=>v*k),rim:e.rim.map(v=>v*k),a0:e.a0.map(v=>v*lerp(.45,1,k)),a1:e.a1.map(v=>v*lerp(.45,1,k)),hg:e.hg.map(v=>v*k)});
 const cap=(a,b)=>{const c=$('cap');if(b)c.innerHTML=(a?`<b>${a}</b>`:'')+`<span>${b}</span>`;c.classList.toggle('on',!!b)};

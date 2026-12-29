@@ -1,12 +1,12 @@
 'use strict';
 /* 종전 이후 : 중력탄. 던지면 잠든 구슬(orb)로 날아가고, FLY걸음 뒤나 무엇에 막히면 껍질이 벌어지며 깨어난다(wake).
    깨어난 뒤(bh)에야 적탄과 적을 빨아들인다. 한 번 더 누르면 모인 만큼 크게 터진다. 잠든 동안에는 아무것도 끌지 않고, 나도 다치지 않는다.
-   삼킨 만큼 자라서 4단계까지 넓어지고 오래간다. 워낙 강해서 내 기체도 가까이 가면 빨려 들어간다.
+   중력핵을 주울 때마다 4단계까지 넓어지고 오래간다. 중력핵은 그것을 매단 드론(core)에서만 나온다. 워낙 강해서 내 기체도 가까이 가면 빨려 들어간다.
    붙잡힌 탄(cap)은 힘을 잃어 나를 다치게 하지 못한다. 뒤로 지나간 탄이 되돌아오며 맞히면 억울하기 때문이다
    빨려 드는 것은 터지지 않는다 : 불꽃과 폭음 없이, 길게 늘어나며 사라질 뿐이다 */
 // 단계마다 : R 끌어당기는 거리, D 지속하는 걸음, C 다시 모이는 걸음, r 구슬의 크기
 const GLV=[null,{R:7.0,D:150,C:145,r:.80},{R:8.3,D:185,C:140,r:.95},{R:9.6,D:225,C:135,r:1.10},{R:10.8,D:270,C:130,r:1.26}];
-const GXP=[0,0,25,100,220],GUP=['','','더 넓게, 더 오래 빨아들입니다','바닥의 감시포도 뜯어냅니다','탐조 기구까지 삼킵니다'],GFOOD={d:4,g:8,r:2,s:8,b:16,w:6,a:12,h:4,t:8,c:8,k:8,m:5,f:5,o:12,v:3,n:3,j:6,z:4,y:10,p:7,e:10,q:3};
+const GUP=['','','더 넓게, 더 오래 빨아들입니다','바닥의 감시포도 뜯어냅니다','탐조 기구까지 삼킵니다'];
 const FLY=22,FLV=.30,ARM=26,PULL=3.4,gravNew=()=>({en:1,orb:null,bh:null,no:0,rd:0}),armed=h=>h.a+h.t>ARM&&h.t>8,deadR=h=>h.r+.75; // ARM 던진 뒤 내 기체에 위험해지기까지(코앞에서 막혔으면 한 번 벗어나거나 90걸음이 더 지날 때까지 봐준다), PULL 위험한 테 밖에서 끌려가는 폭
 const cutOut=b=>{b.gone=1;part({t:4,L:1,x:b.x,y:b.y,n:12,s0:.25,s1:.8,c:MINT,a:.8});sparks(b.x,b.y,3,[1.3,3.2,2.6],.12)};
 // 둥글게 퍼지는 피해. 노심이 열렸을 때 가까우면 그대로, 아니면 15%만 들어간다
@@ -23,13 +23,21 @@ const orbHit=o=>{const x=G.cx+o.x+.5,b=G.boss;return solid(x,o.y)||o.x>=F.hw-1.5
 function nova(){const g=G.g,h=g.bh;if(!h)return;const X=G.cx+h.x;for(const e of G.es)if(!e.gone&&(e.k=='d'||e.k=='g'||e.k=='r')&&Math.hypot(e.x-X,e.y-h.y)<3.4+h.lv*.4)swallow(e,h,9);g.bh=null;const n=Math.min(h.n,20),R=2.4+h.lv*.35+n*.16;blast(X,h.y,R,26+h.lv*5+n*5);for(const b of G.eb)if(b.cap||Math.hypot(b.x-X,b.y-h.y)<R+1.4)cutOut(b);addScore(h.n*50);
   part({t:4,L:1,x:X,y:h.y,z:.1,n:26,s0:.6,s1:R*1.55,c:[MINT[0]*1.6,MINT[1]*1.6,MINT[2]*1.6]});part({t:4,L:1,x:X,y:h.y,z:.1,n:40,s0:.3,s1:R*1.15,c:MINT,a:.6});part({t:4,L:1,x:X,y:h.y,z:.1,n:16,s0:R*1.5,s1:.4,c:MINT,a:.5});part({t:0,L:1,x:X,y:h.y,z:.3,n:14,s0:R*2.2,s1:R,c:[1.6,2.4,2.1]});sparks(X,h.y,34,[1.5,3.6,3],.46);lights.push([X,h.y,1.5,16,5,11,9,14,18]);shake(7+n*.4);GFX.flash=.03+n*.003;SND.sfx('nova')}
 
-/* ---- 자라기 ---- */
-function gravGain(n){G.gx+=n;if(G.gl<4&&G.gx>=GXP[G.gl+1]){G.gl++;const p=G.p,X=G.cx+p.x;for(const[a,b]of[[.4,4.2],[.2,2.8]])part({t:4,L:1,x:X,y:p.y,z:.2,n:34,s0:a,s1:b,c:[MINT[0]*1.4,MINT[1]*1.4,MINT[2]*1.4]});SND.sfx('lvup');toast('중력탄 '+G.gl+'단계 : '+GUP[G.gl],210);hudAll()}}
+/* ---- 중력핵 : 이것을 주워야 중력탄이 한 단계 세진다 ---- */
+// 매단 드론은 금색 드론보다 단단하고, 앞에서 오르내리며 버티다가 CORET걸음이 지나면 오른쪽으로 달아난다. 중력탄이 to단계에 못 미칠 때만 나온다. 그래서 놓치면 다음 기회가 오고, 앞서가는 사람에게는 나오지 않는다
+const CORET=430,core=(y,to=4)=>{if(G.gl>=to)return;foe('g',G.cx+F.hw+2,y,{mv:'core',y0:y,hp:[0,8,12,15,15,15][Z.n],core:1});if(G.gl<2&&!G.ct){G.ct=1;toast('중력핵을 매단 드론입니다. 달아나기 전에 부수세요',230)}};
+MOVE.core=e=>{const f=free(e);if(e.t<CORET){e.x+=clamp((G.cx+F.hw*.52-e.x)*.03,-.13,.09)*f+G.v}else{e.vx=Math.min(.30,(e.vx||0)+.0035);e.x+=(e.vx+G.v)*f;if(e.t==CORET)SND.sfx('flee');if(e.x>G.cx+F.hw+2.6)e.gone=1}
+  const m=Math.min(3.1,(ceilY(e.x)-floorY(e.x))*.5-1.9);e.yc=e.yc??e.y0;e.yc+=clamp(clamp(e.y0,floorY(e.x)+m+1.7,ceilY(e.x)-m-1.3)-e.yc,-.05,.05);e.y+=(e.yc+Math.sin(e.t*.034)*Math.max(.4,m)-e.y)*.12*f};
+const coreItem=e=>e.core?{k:'c'}:null;
+function coreGet(){if(G.gl>=4){addScore(3000);toast('+3,000',80);return}G.gl++;const p=G.p,X=G.cx+p.x;for(const[a,b]of[[.4,4.2],[.2,2.8]])part({t:4,L:1,x:X,y:p.y,z:.2,n:34,s0:a,s1:b,c:[MINT[0]*1.4,MINT[1]*1.4,MINT[2]*1.4]});SND.sfx('lvup');toast('중력탄 '+G.gl+'단계 : '+GUP[G.gl],210)}
+// 잠든 구슬을 두 고리가 감싸고 돈다. 드론에 매달린 것과 떠 있는 것이 같은 모습이다
+const coreRing=(x,y,r,t,k,z=.5)=>{for(const a of[.5,-.6]){const w=.30+.10*Math.sin(t*.05+a*3);GFX.sp(1,4,x,y,z,r,r*w,MINT[0]*k,MINT[1]*k,MINT[2]*k,1,a+Math.sin(t*.02)*.2)}};
+const coreDraw=i=>{orbPut(i.x,i.y,0,.50,.06+.05*Math.sin(i.t*.09),1,i.t*.04,1.5);coreRing(i.x,i.y,1.1,i.t,1.5);GFX.sp(1,0,i.x,i.y,.4,1.2,1.2,.25,.6,.48,.9);const r=1.35+.1*Math.sin(i.t*.1);GFX.sp(1,4,i.x,i.y,.2,r,r,.35,.85,.68,.8)};
 
 /* ---- 삼키기 : e는 적, n은 다 빨려 들기까지의 걸음 ---- */
 function swallow(e,h,n){if(e.gone)return;e.gone=1;G.kills++;addScore(KIND[e.k].pt);const s=e.k=='s',b=e.k=='b',px=s?e.hx??e.x:e.x,py=s?((e.hy??e.y)+e.y)/2:b?e.y-.6:e.y,x=px-G.cx-h.x,y=py-h.y;h.n+=s||b?4:2;h.fl=8;
   G.sk.push({e,h,px,py,x,y,d:Math.hypot(x,y),a:Math.atan2(y,x),t:0,n:n||{d:22,g:24,r:17,s:36,b:50,w:24,a:36,h:22,t:42,c:34,k:34,m:24,f:22,o:36,v:16,j:24,z:20,y:34,p:28,e:32,q:18}[e.k],dir:1});SND.sfx(s||b||'atckoy'.includes(e.k)?'suckbig':'suck');if(s||b){shake(s?4:7);for(let i=0;i<(s?4:0);i++)dust(e.x+rnd(-.8,.8),e.y+(e.up?-.4:.3),1.1)}
-  if(e.k=='t')cableCut(e);if(e.k=='y')SND.sfx('snip');if(e.k=='g')dropItem(G.cx+h.x-h.r-1,h.y,{vx:-.24});gravGain(GFOOD[e.k])}
+  if(e.k=='t')cableCut(e);if(e.k=='y')SND.sfx('snip');if(e.k=='g')dropItem(G.cx+h.x-h.r-1,h.y,{vx:-.24,...coreItem(e)})}
 // 가운데(X,Y)로 옮기며 a 쪽으로 길게 늘인다. a0은 처음 방향이라, 돌면서 끌려간다
 const warp=(X,Y,a,a0,sx,sy,px,py)=>mm(mm(T(X,Y,0),RZ(a)),mm(S(sx,sy,sy),mm(RZ(-a0),T(-px,-py,0))));
 const inward=s=>{const u=Math.min(1,s.t/s.n),d=s.d*(1-Math.pow(u,1.7)),a=s.a+s.dir*2.3*u*u,k=1-u*u*u*.94;return{X:G.cx+s.h.x+Math.cos(a)*d,Y:s.h.y+Math.sin(a)*d,a,u,d,sx:(1+1.7*u)*k,sy:(1-.74*u)*k}};
@@ -42,7 +50,7 @@ function gravStep(){const g=G.g,p=G.p,h=g.bh;if(g.no)g.no--;if(g.rd)g.rd--;for(c
   // 경사나 모서리에 걸리면 빈 쪽으로 미끄러지고, 벽에는 멈춘다
   const wall=solid(x+h.r,h.y),up=wall&&!solid(x+h.r,h.y+.9),dn=wall&&!solid(x+h.r,h.y-.9);if(up!=dn){h.y+=up?.11:-.11;h.vx=Math.min(h.vx,0)}
   else if(wall||G.boss&&G.boss.ai!='dead'&&x+h.r>Z.B.front(G.boss,h.y)&&!(G.boss.op>.5&&x<G.boss.cx-1))h.vx=Math.min(h.vx,-.02-G.v);h.x=Math.min(h.x,F.hw-1.5);
-  for(const b of G.eb){const dx=x-b.x,dy=h.y-b.y,d=Math.hypot(dx,dy);if(d<L.R*.85)b.cap=1;if(d<L.R||b.cap){const f=(.013+.040*Math.max(0,1-d/L.R))/Math.max(d,.3);b.vx=(b.vx+dx*f)*.965;b.vy=(b.vy+dy*f)*.965;if(d<h.r+.35){b.gone=1;h.n++;h.fl=6;SND.sfx('gulp');addScore(20);gravGain(1)}}}
+  for(const b of G.eb){const dx=x-b.x,dy=h.y-b.y,d=Math.hypot(dx,dy);if(d<L.R*.85)b.cap=1;if(d<L.R||b.cap){const f=(.013+.040*Math.max(0,1-d/L.R))/Math.max(d,.3);b.vx=(b.vx+dx*f)*.965;b.vy=(b.vy+dy*f)*.965;if(d<h.r+.35){b.gone=1;h.n++;h.fl=6;SND.sfx('gulp');addScore(20)}}}
   for(const e of G.es){if(e.gone||'xun'.includes(e.k)||e.x>G.cx+F.hw+1)continue;const fix='sbtcky'.includes(e.k);if(fix&&h.lv<{s:3,c:3,b:4,t:2,k:3,y:2}[e.k])continue;const dx=x-(e.k=='s'?e.hx??e.x:e.x),dy=h.y-(e.k=='s'?e.hy??e.y:e.y),d=Math.hypot(dx,dy),q=1-d/L.R;if(q<=0)continue;e.pa=Math.atan2(dy,dx);
     if(fix){if(q>.22){e.tug=(e.tug||0)+1;e.pk=Math.min(1,e.tug/46);if(e.tug%8==0&&'sc'.includes(e.k))dust(e.x+rnd(-.7,.7),e.y+(e.up?-.4:.2),.6);if(e.tug>46)swallow(e,h)}continue}
     const f=(.05+(.13+.018*h.lv)*q)/Math.max(d,.4)*('ao'.includes(e.k)?.6:1),my=dy*f;e.x+=dx*f;e.y+=my;if(e.y0!=null)e.y0+=my;e.pk=Math.max(e.pk||0,q);if(d<h.r+('ao'.includes(e.k)?1.9:1.6))swallow(e,h)}

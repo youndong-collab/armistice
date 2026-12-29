@@ -1,13 +1,13 @@
 'use strict';
 /* 종전 이후 : 적도 지형을 뚫지 못한다. 앞길을 살펴 빈 틈으로 돌아가고, 벽에 닿으면 막히고, 장치에 맞거나 끼면 부서진다.
    여기서 다루지 않는 적은 바닥, 벽, 줄에 붙어 있어 스스로 움직이지 않는 것들이다(감시포, 기뢰, 매인 기구, 물레 따위) */
-// 몸의 반너비와 반높이. Z는 실로 이어진 짝 드론 한 쌍을 한 몸으로 볼 때이고, 그때그때 고쳐 쓴다
-const BODY={d:[.68,.46],g:[.74,.52],h:[.68,.46],a:[1.35,1.0],e:[.85,1.0],p:[1.25,.62],z:[.78,.40],f:[.85,.40],o:[1.9,.6],w:[.5,.84],j:[.6,.6],q:[.45,.97],Z:[1,1]};
+// 몸의 반너비와 반높이. Z는 실로 이어진 짝 드론 한 쌍을 한 몸으로 볼 때이고, 그때그때 고쳐 쓴다. G는 중력핵을 매단 드론
+const BODY={d:[.68,.46],g:[.74,.52],h:[.68,.46],a:[1.35,1.0],e:[.85,1.0],p:[1.25,.62],z:[.78,.40],f:[.85,.40],o:[1.9,.6],w:[.5,.84],j:[.6,.6],q:[.45,.97],Z:[1,1],G:[.85,1.2]};
 const PUSH=.28,LOOK=.95,LOOKN=8; // 한 걸음에 밀려날 수 있는 거리, 앞을 살피는 간격과 칸 수
 // 그 적에게 바닥과 천장이 되는 높이. 드론은 물에 들어가지 않고, 날치는 물 밖에서 헤엄치지 않는다
 const lowY=(e,x)=>{const y=floorY(x);return Z.n==2&&e.k!='w'?Math.max(y,lavaY(x)+.5):Z.sea&&e.k=='d'?Math.max(y,waterY(x)+.29):y},highY=(e,x)=>Z.sea&&e.k=='f'&&e.st!=2?Math.min(ceilY(x),waterY(x)-.2):ceilY(x);
 // x에서 몸의 가운데가 있을 수 있는 높이들. far면 쏟아지는 쇳물도 벽으로 본다
-function gapsAt(e,x,far){const[w,h]=BODY[e.k],lo=Math.max(lowY(e,x-w),lowY(e,x),lowY(e,x+w))+h,hi=Math.min(highY(e,x-w),highY(e,x),highY(e,x+w))-h;let L=hi>lo?[[lo,hi]]:[];
+function gapsAt(e,x,far){const[w,h]=BODY[e.core?'G':e.k],lo=Math.max(lowY(e,x-w),lowY(e,x),lowY(e,x+w))+h,hi=Math.min(highY(e,x-w),highY(e,x),highY(e,x+w))-h;let L=hi>lo?[[lo,hi]]:[];
   const cut=(a,b)=>{const N=[];for(const g of L){if(b<=g[0]||a>=g[1]){N.push(g);continue}if(a>g[0])N.push([g[0],a]);if(b<g[1])N.push([b,g[1]])}L=N};
   for(const s of G.sl)if(x+w>s[0]&&x-w<s[1])cut(s[2]-h,s[3]+h);if(doorShut()&&x>BK0&&Math.abs(x-GX)<.8+w)L=[];
   if(far&&Z.n==2)for(const q of S2.POUR)if(Math.abs(x-q.x)<w+.45&&pourSt(q)==2)cut(-99,(q.y??S2.PY)+h);return L}

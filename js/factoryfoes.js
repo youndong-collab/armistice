@@ -1,6 +1,7 @@
 'use strict';
 /* 종전 이후 : 2구역의 장치(프레스, 쇳물)와 새 적(톱바퀴, 장갑 운반기, 매달린 드론), 보스 「조립기 12호」 */
 const S2=STG[2];
+const PLK=.3; // 앞판에 맞은 보통 탄이 주는 피해의 몫
 Object.assign(KIND,{w:{hp:5,r:.85,pt:200},a:{hp:16,r:1.35,pt:800},h:{hp:2,r:.85,pt:150}});
 
 /* ---- 프레스 : 붉은 기둥으로 알린 뒤 내려친다. 한 박자 = 쉼 ~110, 예고 ~158, 내려침 ~166, 멈춤 ~196, 올라감 ~230 ---- */
@@ -19,7 +20,7 @@ const lavaY=x=>x>S2.PA&&x<S2.PB?S2.lava(G.cx):x>S2.SA&&x<S2.SB?-5.9:-99; // 분�
 const pourSt=q=>{if(q.t0!=null){const v=G.t-q.t0;return v<60?v/60:v<q.n?2:0}const u=(G.t+q.ph)%330,c=G.cx+(u<115?-u:330-u)*.05;if(q.x-c<-F.hw*.2)return 0; // 왼쪽으로 지나간 바가지는 비었다. 화면 끝과 쇳물 사이에 끼지 않게
   return u<115?2:u>278?(u-278)/52:0};
 function pourStep(){const p=G.p,X=G.cx+p.x,h=G.g.bh;for(const q of[...S2.POUR,...G.pr]){if(Math.abs(q.x-G.cx)>F.hw+5)continue;const s=pourSt(q);if(s==2){if(!q.on){q.on=1;SND.sfx('pour')}if(G.t%2==0&&G.ml.length<170)G.ml.push({x:q.x+rnd(-.07,.07),y:q.y??S2.PY,vx:rnd(-.005,.005),vy:-.07,t:0,s:rnd(.85,1.2)});if(G.t%46==0)SND.sfx('pour')}else q.on=0}G.pr=G.pr.filter(q=>G.t-q.t0<q.n);
-  for(const b of G.ml){b.t++;b.vy-=.0062;if(h){const dx=G.cx+h.x-b.x,dy=h.y-b.y,d=Math.hypot(dx,dy),R=h.L.R;if(d<R){const f=(.012+.075*(1-d/R))/Math.max(d,.4);b.vx=(b.vx+dx*f)*.96;b.vy=(b.vy+dy*f+.0040)*.96;if(d<R*.62)b.cap=1;if(d<h.r+.4){b.gone=1;h.fl=Math.max(h.fl,3);h.n+=.1;if(b.t%5==0)SND.sfx('gulp');gravGain(.12);continue}}}
+  for(const b of G.ml){b.t++;b.vy-=.0062;if(h){const dx=G.cx+h.x-b.x,dy=h.y-b.y,d=Math.hypot(dx,dy),R=h.L.R;if(d<R){const f=(.012+.075*(1-d/R))/Math.max(d,.4);b.vx=(b.vx+dx*f)*.96;b.vy=(b.vy+dy*f+.0040)*.96;if(d<R*.62)b.cap=1;if(d<h.r+.4){b.gone=1;h.fl=Math.max(h.fl,3);h.n+=.1;if(b.t%5==0)SND.sfx('gulp');continue}}}
     b.x+=b.vx;b.y+=b.vy;const l=Math.max(lavaY(b.x),floorY(b.x));if(b.y<l+.1||b.t>260){b.gone=1;if(b.t<260&&rnd()<.5){part({t:0,L:1,x:b.x,y:l+.2,z:.2,n:12,s0:1.1,s1:1.7,c:[1.0,.34,.07],a:.8});part({t:3,L:1,x:b.x,y:l+.2,z:.3,vx:rnd(-.10,.10),vy:rnd(.06,.15),g:.008,n:18,s0:.42,s1:.1,sy:.05,c:[2.6,1.0,.25],al:1})}continue}
     if(!p.dead&&!b.cap&&Math.abs(X-b.x)<.92&&Math.abs(p.y-b.y)<.5)hurt();if(!b.cap)smash((e,B)=>Math.abs(e.x-b.x)<B[0]+.1&&Math.abs(e.y-b.y)<B[1]+.1,'dgaw')}
   G.ml=G.ml.filter(b=>!b.gone);if(!p.dead&&p.y<lavaY(X)+.62)hurt()}
