@@ -8,15 +8,17 @@ const RAILY=-6.62,mmT=T; // 열차의 변수 T와 겹치지 않게 옮기기 행
 /* ---- 장갑열차 : 왼쪽에서 따라붙어 나란히 달리다가, 포탑을 다 잃거나 시간이 지나면 뒤처진다 ---- */
 // 앞머리에서 잰 칸의 범위와 지붕 높이, 포탑의 자리
 const TBOX=[[-10,0,-2.5],[-19.3,-10.5,-3.2],[-28.5,-19.7,-3.2],[-37.7,-28.9,-3.2]],TGUN=[[-8,-3.15],[-14.9,-3.3],[-24.1,-3.3]],TWARN=120;
-const trainNew=()=>({t:0,sx:-F.hw-3,v:0,g:[],st:0,roll:0});
-function trainStep(){const T=G.tr;if(!T)return;const p=G.p;T.t++;const t=T.t-TWARN;if(T.t==1){say('장갑열차 접근','선로 위로 피하세요',150);SND.sfx('whistle')}if(T.t==84)SND.sfx('whistle');if(t<0){if(t>-70&&T.t%26==0)SND.sfx('rail');if(t>-50)shake(1.5);return}
+const trainNew=()=>({t:0,sx:-F.hw-3,v:.27,g:[],st:0,roll:0});
+function trainStep(){const T=G.tr;if(!T)return;const p=G.p;T.t++;const t=T.t-TWARN;if(T.t==1){say('장갑열차 접근','선로 위로 피하세요',150);SND.sfx('whistle')}if(T.t==84)SND.sfx('whistle');if(t<0){if(t>-70&&T.t%26==0)SND.sfx('rail');if(t>-50)shake(1.5);if(t>-75&&T.t%5==0)dust(G.cx-F.hw+rnd(0,6+(t+75)*.3),RAILY,.55);return}
   if(!T.st){const w=F.hw*(.62+.14*Math.sin(t*.011));T.v=lerp(T.v,clamp((w-T.sx)*.022,-.05,.27),.08);const live=T.g.filter(e=>!e.gone).length;if(T.g.length==3&&!live){T.st=1;T.b=0;addScore(5000);say('장갑열차 침묵','+5,000',120);dropItem(G.cx+T.sx-9,-1.2)}else if(t>760){T.st=1;T.b=0}}
   else{if(!T.b++)SND.sfx('brake');T.v=lerp(T.v,-.30,.012);for(const o of[-2,-6,-13,-17])if(T.t%3==0)sparks(G.cx+T.sx+o,RAILY,1,[3,1.8,.6],.2,.2,1.2)}
   T.sx+=T.v;T.roll+=T.v+G.v+.12;const X=G.cx+T.sx;if(T.st&&T.sx<-F.hw-3){G.tr=null;return}if(T.t%22==0)SND.sfx('rail');shake(1.2);
   TGUN.forEach(([o,y],i)=>{const x=X+o;if(!T.g[i]&&x>G.cx-F.hw-2.8)T.g[i]=foe('s',x,y,{ride:1,up:0,nk:.4,c:40+i*34});const e=T.g[i];if(e&&!e.gone){e.x=x;if(T.st)e.c=50}});
   for(const[a,c,h]of TBOX){const x0=X+a,x1=X+c;if(x1<G.cx-F.hw-2)continue;G.sl.push([x0,x1,-8,h]);const Q=G.cx+p.x;if(!p.dead&&Q>x0-.9&&Q<x1+1&&p.y<h+.42)hurt();for(const e of G.es)if(!e.gone&&!e.ride&&'cs'.includes(e.k)&&e.x>x0&&e.x<x1&&e.y<h){e.hp=0;kill(e)}}
   if(T.t%5==0)part({t:2,L:0,x:X-4.4,y:-1.3,z:-.2,vx:-.07-.04*Math.min(1,T.v*4),vy:.035,n:70,s0:.5,s1:2.0,c:[.075,.07,.068],a:.75});if(T.t%7==0)dust(X-rnd(0,30),RAILY,.8)}
-function trainDraw(){const T=G&&G.tr;if(!T)return;const t=T.t-TWARN;if(t<14){const k=Math.min(1,T.t/14)*(1-clamp(t/14))*(.7+.3*Math.sin(T.t*.3));GFX.sp(1,10,G.cx,-4.95,-.4,F.hw+2,2.0,1,.23,.10,.62*k,0,24)}if(t<0)return;
+function trainDraw(){const T=G&&G.tr;if(!T)return;const t=T.t-TWARN;if(t<14){const k=Math.min(1,T.t/14)*(1-clamp(t/14))*(.7+.3*Math.sin(T.t*.3));GFX.sp(1,10,G.cx,-4.95,-.4,F.hw+2,2.0,1,.23,.10,.62*k,0,24)}
+  // 들어오기 전 : 달려오는 전조등이 왼쪽 끝에서부터 벽과 레일을 훑는다
+  if(t<0){const k=sst(-85,0,t),L=G.cx-F.hw;if(k){GFX.light(L+lerp(-5,3,k),-4.4,1.4,lerp(9,15,k),6*k,4.8*k,3.1*k,7);GFX.sp(1,6,L+lerp(-9,2.5,k),RAILY+1.5,.4,5.6,1.5,1.0,.82,.55,.75*k,-.05)}return}
   const X=G.cx+T.sx,j=()=>Math.sin(T.t*.9)*.02;GFX.put(M.tl,mmT(X,RAILY+j(),0));for(let i=1;i<4;i++){const x=X+(TBOX[i][0]+TBOX[i][1])/2;if(x>G.cx-F.hw-8)GFX.put(M.tc,mmT(x,RAILY+Math.sin(T.t*.9+i)*.02,0))}
   const wh=[-1.6,-3.7,-5.8,-7.9];for(let i=1;i<4;i++)for(const d of[-3.1,-1.7,1.7,3.1])wh.push((TBOX[i][0]+TBOX[i][1])/2+d);for(const x of wh)if(X+x>G.cx-F.hw-2)GFX.put(M.tw,mm(mmT(X+x,RAILY+.52,1.38),RZ(-T.roll/.52)));
   GFX.sp(1,6,X+5.5,RAILY+1.5,.4,5.6,1.5,1.0,.82,.55,.75,-.05);GFX.sp(1,0,X+.05,RAILY+1.75,.6,1.5,1.5,1.7,1.35,.8);GFX.light(X+4,-4.6,1.6,11,5,4,2.6,7);GFX.light(X-6,-.2,4.5,13,1.7,1.7,1.6,6)}
@@ -67,12 +69,18 @@ Object.assign(M,{tl:new Mesh(1,locoOf),tc:new Mesh(4,carOf),tw:new Mesh(24,wheel
 /* ---- 조차장 ---- */
 const boxcar=(b,l=6.4,h=3.3,d=3,c='#4c3a30')=>{b.p(c,.75,.4,0,2).box(l,h,d,.06);b.p(C.dk,.7,.5,0,2);for(let x=-l/2+.4;x<l/2;x+=.78)b.in(x,0,d/2+.03,0,0,0,1,b=>b.bx(.12,h-.1,.1));b.p('#15130f',1).in(.2,-.15,d/2+.05,0,0,0,1,b=>b.bx(1.5,h-.8,.06));b.p(C.rust,.7,.5,0,2).in(0,h/2+.08,0,0,0,0,1,b=>b.bx(l+.2,.16,d+.2));b.p(C.dk,.6,.6,0,2);for(const s of[-1,1])for(const k of[-.45,.45])b.in(s*l*.32+k,-h/2-.35,d/2-.2,0,-R90,0,1,b=>b.lathe([[-.1,.42],[.08,.42],[.08,0]],10))};
 const crate=(b,x0,x1,y0,y1,z,d,c)=>{const w=x1-x0,h=y1-y0;b.in((x0+x1)/2,(y0+y1)/2,z,0,0,0,1,b=>{b.p(c,.65,.45,0,2).box(w,h,d,.06);b.p(c,.6,.45,0,1);const n=Math.round(w/.55);for(let i=0;i<n;i++)b.in(-w/2+.35+i*(w-.7)/(n-1),0,d/2+.03,0,0,0,1,b=>b.bx(.2,h-.45,.12));b.p(C.dk,.5,.6,0,2);for(const s of[-1,1]){b.in(0,s*(h/2-.1),d/2+.04,0,0,0,1,b=>b.bx(w,.2,.14));b.in(s*(w/2-.1),0,d/2+.04,0,0,0,1,b=>b.bx(.2,h,.14))}b.p(C.haz,.6,.3,0,9).in(0,-h/2+.02,0,0,0,0,1,b=>b.bx(w-.3,.08,d-.2))})};
+// 철길 : 참호의 처음부터 조차장 끝까지 한 줄로 이어진다. 300년 동안 열차가 쉬지 않고 달려 레일의 윗면만 닳아 빛난다
+function railOf(b){seed(288);const ang=x=>-Math.atan((railZ(x+.1)-railZ(x-.1))/.2);
+  for(let x=X0;x<185;x+=.95)b.p(rnd()<.2?'#2c2620':C.wood,.92,0,0,6).in(x,bedY(x)+.10,railZ(x)+rnd(-.06,.06),0,ang(x)+rnd(-.03,.03),0,1,b=>b.bx(.34,.16,2.7));
+  for(let x=X0;x<184.9;){const w=Math.min(x>=90&&x<106?1.6:6,185-x),m=x+w/2,a=ang(m),h=Math.hypot(w,railZ(x+w)-railZ(x));for(const o of[-.78,.78]){b.p('#4a3d36',.6,.6,0,2).in(m,bedY(m)+.25,railZ(m),0,a,0,1,b=>b.in(0,0,o,0,0,0,1,b=>b.bx(h+.03,.13,.13)));b.p('#c3c8c5',.25,.9).in(m,bedY(m)+.335,railZ(m),0,a,0,1,b=>b.in(0,0,o,0,0,0,1,b=>b.bx(h+.03,.05,.15)))}x+=w}
+  // 차막이 : 대피소의 문턱 앞에서 철길이 끝난다
+  {const y=bedY(184)+.2;b.p(C.rust,.65,.5,0,2);for(const o of[-.78,.78]){b.tube([[183.2,y,o],[184.6,y+1.0,o]],.1,5);b.tube([[185.1,y-.1,o],[184.6,y+1.0,o]],.1,5)}b.p(C.wood,.9,0,0,6).in(184.45,y+.95,0,0,0,.1,1,b=>b.bx(.3,.5,2.5));b.p(C.haz,.6,.3,0,9).in(184.45,y+.95,1.27,0,0,.1,1,b=>b.bx(.3,.5,.03))}
+  // 표지와 신호기
+  for(const[x,y,r]of[[19.35,-2.3,.02],[90.2,-2.7,.02]]){b.p('#2b3030',.7,.4,0,1).in(x,y,-3.66,0,0,r,1,b=>{b.box(3.5,1.0,.12,.04);b.in(0,0,.07,0,0,0,1,b=>b.decal(3.1,.63,DEC.trn))});b.p(C.haz,.6,.3,0,9).in(x,y-.62,-3.66,0,0,r,1,b=>b.bx(3.5,.2,.1))}
+  for(const x of[23.6,62.5,95.5,122.6,141,167]){const g=bedY(x);b.p(C.dk,.6,.5,0,2).in(x,g+3.4,-3.9,0,0,0,1,b=>b.bx(.2,7,.2));b.in(x,g+6.6,-3.75,0,0,0,1,b=>b.box(.75,1.7,.4,.06));b.p(C.gra,.4,.7,0,2);for(const y of[.42,-.42])b.in(x,g+6.6+y,-3.5,0,-R90,0,1,b=>b.lathe([[-.05,.24],[.16,.27],[.16,.2],[0,.18],[0,0]],12))}}
 function yardOf(b){seed(301);const fl=x=>floorAt(x);
-  // 선로와 침목. 왼쪽 끝은 파묻혀 휘었다
-  for(let x=101.5;x<187.6;x+=.95){b.p(rnd()<.2?'#2c2620':C.wood,.92,0,0,6).in(x,fl(x)+.10,rnd(-.06,.06),0,rnd(-.03,.03),0,1,b=>b.bx(.34,.16,2.7))}b.p(C.steel,.35,.85,0,2);for(const z of[-.78,.78]){for(let x=102;x<187;x+=6)b.in(x+3,fl(x+3)+.27,z,0,0,0,1,b=>b.bx(6.02,.17,.15));b.tube([[99.2,fl(99)+1.5,z*1.3],[100.2,fl(100)+.75,z*1.1],[101.2,fl(101)+.32,z],[102.1,fl(102)+.28,z]],.09,5)}
-  // 넘어진 화차(길을 막는다)와 매달린 짐칸 둘
-  {const[a,c,y,Y]=YSL[0];b.in((a+c)/2,(Y+y)/2+.05,-.9,0,0,0,1,b=>{boxcar(b,c-a,Y-y-.1,5.0,'#5a3b2c');b.p(C.haz,.6,.3,0,9).in(0,(Y-y)/2-.3,2.56,0,0,0,1,b=>b.bx(c-a,.22,.05))});rubble(b,a-.5,fl(a),-1,16,1.2,.8,.2,.6);rubble(b,c+.8,fl(c),-1.2,14,1.1,.7,.2,.55)}
-  YSL.slice(1).forEach(([a,c,y,Y],i)=>{const m=(a+c)/2;crate(b,a,c,y,Y,-.6,3.8,i?'#43564f':'#6b3b28');b.p(C.dk,.5,.6);for(const[x,z]of[[a+.5,1],[c-.5,1],[a+.5,-2.2],[c-.5,-2.2]])b.tube([[x,Y,z],[lerp(x,m,.75),9.8,-.6]],.05,4);b.p(C.gra,.5,.7,0,2).in(m,10.1,-.6,0,0,0,1,b=>b.box(1.7,.9,1.6,.1));
+  // 매달린 짐칸 둘
+  YSL.forEach(([a,c,y,Y],i)=>{const m=(a+c)/2;crate(b,a,c,y,Y,-.6,3.8,i?'#43564f':'#6b3b28');b.p(C.dk,.5,.6);for(const[x,z]of[[a+.5,1],[c-.5,1],[a+.5,-2.2],[c-.5,-2.2]])b.tube([[x,Y,z],[lerp(x,m,.75),9.8,-.6]],.05,4);b.p(C.gra,.5,.7,0,2).in(m,10.1,-.6,0,0,0,1,b=>b.box(1.7,.9,1.6,.1));
     // 기중기 : 뒤쪽의 두 다리와 위를 가로지르는 들보
     b.p('#6b4a2a',.65,.45,0,2);for(const z of[-1.5,.3])b.in(m+.5,10.9,z,0,0,0,1,b=>b.bx(15,.7,.35));for(const s of[-1,1]){const x=m+.5+s*6.6,g=fl(x)-.4;for(const o of[-.7,.7])b.tube([[x+o*1.6,g,-3.9],[x+o*.5,10.7,-3.2]],.17,5);for(let k=0;k<7;k++){const u=k/7,U=(k+1)/7,X=(v,o)=>x+o*lerp(1.12,.35,v),yy=v=>lerp(g,10.7,v);b.tube([[X(u,k%2?1:-1),yy(u),-3.8],[X(U,k%2?-1:1),yy(U),-3.5]],.07,4)}}b.p(C.haz,.6,.3,0,9).in(m+.5,10.52,.5,0,0,0,1,b=>b.bx(14,.16,.05))});
   // 무너진 철교 : 아랫면은 싸움에 쓰는 천장과 같다
@@ -82,9 +90,8 @@ function yardOf(b){seed(301);const fl=x=>floorAt(x);
     b.p(C.conc,.9,0,0,4);for(const x of[107.2,119.4])b.in(x,.2,-4.15,0,0,x<110?.05:-.04,1,b=>b.box(1.7,16,1.5,.14));b.p(C.haz,.6,.3,0,9).in(113.3,5.35,1.72,0,0,0,1,b=>b.bx(7.6,.3,.04))}
   // 대피소로 기운 지붕판과 받침
   {const x=BK0;b.p(C.conc,.9,0,0,4).in(0,0,-1.2,0,0,0,1,b=>b.prism([[x-9,11],[x+.4,4.75],[x+.4,5.8],[x-8.3,11.8]],7.2,.1));b.p('#3f3d38',.9,0,0,4);for(let i=0;i<5;i++)b.in(x-7.4+i*1.7,9.9-i*1.13+rnd(-.1,.1),2.42,0,0,rnd(-1,.4),1,b=>b.bx(rnd(.4,1.4),.05,.04));b.p(C.conc,.9,0,0,4);for(const o of[3,6.6])b.in(x-o,(4.9+o*.68-7)/2,-4.2,0,0,0,1,b=>b.box(.8,12+o*.6,.8,.08));b.p(C.haz,.6,.3,0,9).in(x-4.1,8.0,2.44,0,0,-.587,1,b=>b.bx(9.6,.24,.04))}
-  // 표지와 신호기, 등
+  // 표지와 등
   b.p(C.wood,.9,0,0,6);for(const x of[101.2,105.4])b.in(x,-2.2,-4.3,0,0,0,1,b=>b.bx(.24,10,.24));b.p('#2f3a3a',.7,.4,0,1).in(103.3,1.4,-4.15,0,0,0,1,b=>b.box(6.0,1.5,.14,.05));b.in(103.3,1.4,-4.06,0,0,0,1,b=>b.decal(5.3,.93,DEC.yard));
-  for(const x of[122.6,141,167]){const g=fl(x);b.p(C.dk,.6,.5,0,2).in(x,g+3.4,-3.9,0,0,0,1,b=>b.bx(.2,7,.2));b.in(x,g+6.6,-3.75,0,0,0,1,b=>b.box(.75,1.7,.4,.06));b.p(C.gra,.4,.7,0,2);for(const y of[.42,-.42])b.in(x,g+6.6+y,-3.5,0,-R90,0,1,b=>b.lathe([[-.05,.24],[.16,.27],[.16,.2],[0,.18],[0,0]],12))}
   for(const x of[99,133,158,176]){const g=fl(x);b.p(C.rust,.7,.5,0,2).tube([[x,g-.2,-4.1],[x,g+6.0,-4.1],[x+.35,g+6.6,-3.9],[x+1.1,g+6.7,-3.6]],.11,6);lamp(b,x+1.15,g+6.35,-3.5,[1,.62,.30],11,3.4)}lamp(b,113.3,4.5,-3.4,[1,.62,.30],10,3.2);
   // 뒤쪽 : 버려진 화차의 줄과 급수탑
   for(const[x,c]of[[102.5,0],[109.4,1],[116.3,2],[127,0],[133.9,1],[145.5,2],[152.4,0],[159.3,1],[172,2]]){const z=-8.6,y=Math.max(farY(x-3,z),farY(x+3,z));b.in(x,y+2.1,z,0,0,x==127?.05:0,1,b=>boxcar(b,6.3,3.2,2.9,['#4a372d','#39423f','#50463a'][c]))}
@@ -128,7 +135,7 @@ const EV1=[[3,()=>toast(TOUCH?'「모으기」를 누르고 있다가 떼면 꿰
   // 보스 앞
   [276,()=>wave(6,1,'sine',{amp:3.4,gap:15})],[284,()=>{gold(1);barrage([0,0],[0,45],[4,90])}],[289,()=>foe('b',G.cx+F.hw+3,6.3,{mv:'balloon'})],[294,()=>{wave(4,4.4,'dive');wave(4,-3.4,'sine',{odd:1})}],[301,()=>barrage([-3,0],[3,30])]];
 // 바닥이나 천장에 붙은 감시포 : [자리, 위에 매달렸나, 높이(비우면 바닥이나 천장)]
-const SENT1=[[33,0],[54,0],[65,0],[78.5,0],[97.8,0,-4.15],[113.4,1],[SH+95,1],[SH+97,0],[SH+106.5,1],[SH+112,0],[272.5,1],[279,0],[298,0],[305,0]];
+const SENT1=[[33,0],[54,0],[65,0],[78.5,0],[92.8,0],[113.4,1],[SH+95,1],[SH+97,0],[SH+106.5,1],[SH+112,0],[272.5,1],[279,0],[298,0],[305,0]];
 Object.assign(STG[1],{EV:EV1,SENT:SENT1,CPS:[0,33,66,117,166,192,213,252,310],CPN:['참호','쓰러진 거포','제3조차장','장갑열차','제7대피소','차단문','포격 지대','무인 지대','굴착 포대'],
   start(cp){G.tr=null;const f=x=>cp&&x<G.cx+F.hw-5?1:0;G.th=TETH.map(t=>f(t[0]));G.cr=CRAWL.map(f)},
   pre(){G.sl=[...STG[1].SLABS];trainStep();const R=G.cx+F.hw+3;TETH.forEach(([x,y],i)=>{if(!G.th[i]&&x<R){G.th[i]=1;foe('t',x,y,{x0:x,y0:y,ph:i*1.7})}});CRAWL.forEach((x,i)=>{if(!G.cr[i]&&x<R){G.cr[i]=1;foe('c',x,floorY(x)+.72)}})},draw:trainDraw});
