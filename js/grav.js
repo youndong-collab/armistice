@@ -70,7 +70,7 @@ function gravDraw(){const g=G.g,p=G.p,X=G.cx+p.x,h=g.bh;GFX.hole=null;
   if(h&&h.t<24){const u=h.t/24,r=.50+.05*h.lv;orbPut(G.cx+h.x,h.y,0,r,.10+Math.sin(Math.PI*Math.pow(u,.62))*3.4,1-u*u*.92,h.a*.17+h.t*.10+u*u*2,0)}
   const trail=(q,w)=>{const c=.55*(1-q.u*.5);GFX.sp(1,3,q.X,q.Y,.4,q.sx*1.5+.3,.10*w,MINT[0]*c,MINT[1]*c,MINT[2]*c,1,q.a)};
   for(const s of G.sk){const q=inward(s);drawFoe(s.e,inM(s,q),1);trail(q,1)}
-  const z=G.ps;if(z&&z.t<z.n){const q=inward(z);shipPut(mm(inM(z,q),mm(RY(-.16),mm(RX(.22),S(SZ,SZ,SZ)))),-1.57,0);trail(q,1.6)}
+  const z=G.ps;if(z&&z.t<z.n){const q=inward(z);shipPut(mm(inM(z,q),mm(RY(-.16),mm(RX(.22),S(SZ,SZ,SZ)))),[[-1.57],[-1.57]],0);trail(q,1.6)}
   if(h){const x=G.cx+h.x,r=h.r*(1+h.fl*.025),k=Math.min(1,h.t/14),left=h.L.D-h.t;GFX.put(M.hole,mm(T(x,h.y,0),S(r,r,r)));GFX.hole=[x,h.y,0,r*2.4+h.L.R*.14,.85*k];GFX.sp(1,4,x,h.y,.6,r*1.42,r*1.42,1.3,2.2,1.9,.9*k);GFX.sp(1,0,x,h.y,-.6,r*4.2,r*4.2,.16,.42,.34,k);
     for(const[a,s]of[[.32,1],[.32,.72]])GFX.sp(1,4,x,h.y,.7,r*2.7*s,r*.62*s,1.5*s,2.6*s,2.2*s,.75*k,a);const n=10+h.lv*4+Math.min(h.n,16),far=h.L.R*.62;for(let i=0;i<n;i++){const q=((h.t*.016+i*.618)%1),a=i*1.71+q*5+h.t*.02,d=r*1.15+(1-q)*(far-r*.6);GFX.sp(1,3,x+Math.cos(a)*d,h.y+Math.sin(a)*d,.3,.42*(1.2-q*.5),.045,1.1,2.4,2,q*k,a+1.9)}
     GFX.light(x,h.y,1.5,8,1,2.4,2,5);if(left<50){const w=r*(1.6+(left%10)*.12);GFX.sp(1,4,x,h.y,.6,w,w,2,3.4,2.8,.8)}

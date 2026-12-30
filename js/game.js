@@ -93,14 +93,26 @@ function step(){time++;if(shk>0)shk=Math.max(0,shk*.88-.05);if(GFX.flash>0)GFX.f
 function jet(x,y,z,a,q,sc,k=1){const c=Math.cos(a),s=Math.sin(a),L=(.32+1.30*q)*sc*(1+.09*Math.sin(time*.9+x*3)),b=(.50+.62*q)*k,w=(.15+.05*q)*sc;GFX.sp(1,6,x+c*L*.5,y+s*L*.5,z,L*.5,w*1.7,MINT[0]*1.5*b,MINT[1]*1.5*b,MINT[2]*1.5*b,1,a);GFX.sp(1,3,x+c*L*.30,y+s*L*.30,z,L*.42,w*.62,3.0*b,3.6*b,3.3*b,1,a);GFX.sp(1,0,x+c*.04,y+s*.04,z,.40*sc,.40*sc,MINT[0]*1.4*b,MINT[1]*1.4*b,MINT[2]*1.4*b)}
 // 어느 쪽으로 얼마나 미는지 : a 포드가 뿜는 쪽, q 포드의 세기, v 분사구의 세기(내려갈 때 위로 뿜는다)
 const thrust=h=>{const up=h.x*h.ux+h.y*h.uy,sd=h.x*h.uy-h.y*h.ux,f=Math.max(.10,.50-.22*Math.min(1,Math.abs(sd))+up);return{a:Math.atan2(-(f*h.uy-sd*h.ux),-(f*h.ux+sd*h.uy)),q:Math.hypot(sd,f),v:Math.max(0,-up-.12),sd,up}};
+// 물속의 추진 : 불꽃 대신 물줄기를 뿜는다. 뿌연 물살이 퍼지며 느려지고, 거품이 섞여 위로 떠오른다
+function wjet(x,y,z,a,q,sc,k=1){const c=Math.cos(a),s=Math.sin(a),L=(.80+1.60*q)*sc,b=(.50+.50*Math.min(1.3,q))*k,sd=x>0?3:5;
+  GFX.sp(1,6,x+c*L*.5,y+s*L*.5,z-.05,L*.5,(.30+.12*q)*sc,.10*b,.31*b,.33*b,1,a);
+  for(let i=0;i<4;i++){const u=i/4+time*.034,n=Math.floor(u),f=u-n,e=1-(1-f)*(1-f),w=(h2(n+i*7,sd)-.5)*.3*f*sc,r=(.12+.30*f)*sc;GFX.sp(0,2,x+c*L*e-s*w,y+s*L*e+c*w+.22*f*f*sc,z,r*1.7,r*.8,.12*b,.34*b,.36*b,(1-f)*Math.min(1,f*8)*.55,a,n*3.7+i*5.1)}
+  for(let i=0;i<14;i++){const u=i/14+time*(.026+.010*(i%3)),n=Math.floor(u),f=u-n,e=1-(1-f)*(1-f),h=h2(n+i*7,sd)-.5,w=h*(.10+.62*f)*sc,g=(.030+.075*h2(i,n+sd))*sc*(.6+.7*f),X=x+c*L*1.1*e-s*w,Y=y+s*L*1.1*e+c*w+(.25+.5*h2(n,i))*f*f*sc,o=(1-f*f)*k;GFX.sp(1,4,X,Y,z+.1,g*1.25,g*1.25,.50,.92,.95,o);GFX.sp(1,0,X-g*.3,Y+g*.3,z+.12,g*.9,g*.9,.8,1.2,1.2,o)}
+  GFX.sp(1,3,x+c*L*.17,y+s*L*.17,z,L*.22,.11*sc,.45*b,.95*b,.92*b,.8,a);GFX.sp(1,0,x,y,z,.30*sc,.30*sc,MINT[0]*.6*b,MINT[1]*.6*b,MINT[2]*.6*b)}
+// 물가의 추진 : 물속의 노즐은 물줄기를, 물 위의 노즐은 불꽃을 뿜는다. 불꽃은 수면에서 끊기고 물이 하얗게 인다
+function seaJet(x,y,z,a,q,sc,k=1){const l=waterY(x);if(y<l)return wjet(x,y,z,a,q,sc,k);const s=Math.sin(a),L=(.32+1.30*q)*sc,d=s<-.2?(y-l)/-s:99;if(d>=L)return jet(x,y,z,a,q,sc,k);const q1=Math.max(-.12,(d/sc-.32)/1.30),X=x+Math.cos(a)*d,r=.55+.10*Math.sin(time*.7+x*4);jet(x,y,z,a,q1,sc,k);GFX.sp(1,4,X,l,z,r*sc,.10*sc,.5*k,.85*k,.85*k,.9);GFX.sp(0,2,X,l+.10*sc,z,.55*sc,.24*sc,.40,.55,.58,.55*k,0,time*.11)}
+// 포드마다 뿜는 쪽과 세기 : [각도, 세기]. 화면이 돌아간 승강로(h.ux가 1)에서는 화면 왼쪽이 바닥이라, 뒤쪽 포드는 언제나 뒤로 세게 받치고 앞쪽 포드만 오르내리는 쪽의 반대로 돌아간다
+const podJet=(h,t,front)=>{const k=sst(.45,.95,h.ux);let X=Math.cos(t.a)*t.q,Y=Math.sin(t.a)*t.q;if(k>0){const m=Math.min(1,Math.abs(h.y)),f=front?.48*(1-m)+.35*Math.max(0,h.x)*(1-m):Math.max(.62,1.02+.62*h.x),g=front?h.y*1.15:h.y*.20;X=lerp(X,-f,k);Y=lerp(Y,-g,k)}return[Math.atan2(Y,X),Math.hypot(X,Y)]};
 // 몸통과 포드. rz는 몸통이 돌아간 만큼이라 포드가 뿜는 쪽은 언제나 화면 기준이다
-const shipPut=(m,a,rz)=>{GFX.put(M.ship,m);for(const[x,y,z,s]of PODS)GFX.put(M.pod,mm(m,mm(T(x,y,z),mm(RZ(a-rz),S(s,s,s)))))};
-function drawShip(x,y,tl,sc=SZ,ry=-.16,h=HOV){const t=thrust(h),rz=.03+tl*h.n-t.sd*.085,m=mm(T(x,y,0),mm(RZ(rz),mm(RY(ry),mm(RX(.22-tl*.9),S(sc,sc,sc)))));shipPut(m,t.a,rz);
-  for(const[px,py,pz,s]of PODS){const o=tp(m,[px,py,pz]),d=.40*s*sc;jet(o[0]+Math.cos(t.a)*d,o[1]+Math.sin(t.a)*d,pz>0?.75:-.6,t.a+(px>0?.05:-.05),t.q*(pz>0?1:.8),sc*s,pz>0?1:.55)}
-  if(t.v>.02){const U=Math.atan2(h.uy,h.ux);for(const[px,py]of h.ux>.7?VENT.fw:h.uy>0?VENT.up:VENT.dn){const o=tp(m,[px,py,0]);jet(o[0],o[1],.4,U,t.v*.62,sc*.9)}}
+const shipPut=(m,J,rz)=>{GFX.put(M.ship,m);for(const[x,y,z,s]of PODS)GFX.put(M.pod,mm(m,mm(T(x,y,z),mm(RZ(J[x>0?1:0][0]-rz),S(s,s,s)))))};
+function drawShip(x,y,tl,sc=SZ,ry=-.16,h=HOV){const t=thrust(h),J=[podJet(h,t,0),podJet(h,t,1)],sea=h===THR&&Z.sea,jt=sea?seaJet:jet,lk=sst(.45,.95,h.ux),rz=.03+tl*h.n-t.sd*.085,m=mm(T(x,y,0),mm(RZ(rz),mm(RY(ry),mm(RX(.22-tl*.9),S(sc,sc,sc)))));shipPut(m,J,rz);
+  for(const[px,py,pz,s]of PODS){const o=tp(m,[px,py,pz]),d=.40*s*sc,[a,q]=J[px>0?1:0];jt(o[0]+Math.cos(a)*d,o[1]+Math.sin(a)*d,pz>0?.75:-.6,a+(px>0?.05:-.05),q*(pz>0?1:.8),sc*s,pz>0?1:.55)}
+  if(t.v>.02){const U=Math.atan2(h.uy,h.ux);for(const[px,py]of h.ux>.7?VENT.fw:h.uy>0?VENT.up:VENT.dn){const o=tp(m,[px,py,0]);jt(o[0],o[1],.4,U,t.v*.62,sc*.9)}}
+  // 승강로에서 오르내릴 때 : 등과 배의 분사구가 옆으로 민다
+  if(lk>0&&Math.abs(h.y)>.15){const dn=h.y>0,v=Math.min(1,Math.abs(h.y)-.1)*lk;for(const[px,py]of dn?VENT.dn:VENT.up){const o=tp(m,[px,py,0]);jet(o[0],o[1],.4,dn?-Math.PI/2:Math.PI/2,v*.62,sc*.9)}}
   // 흰 깃발 : 바람과 움직임에 끌리고, 가만히 있으면 늘어진다
   const n=8,a=mm(m,T(-1.44,1.42,0)),wx=Math.max(.16,.42+h.x*1.1+h.ux*.5),wy=-h.y*.9-h.uy*.42,a0=Math.atan2(wy,wx),st=Math.min(1,Math.hypot(wx,wy)/1.4);let px=0,py=0;for(let i=0;i<n;i++){const L=.2,w=i*.75-time*(.10+.13*st),an=Math.PI-a0-rz+Math.sin(w)*(.20+.14*st)*(.3+i/n);GFX.put(M.flag,mm(a,mm(T(px,py,Math.sin(w+1)*.05*i),mm(RZ(an-Math.PI),S(L*1.06,.30*(1-i/n*.5)*(i==n-1?.45:1),1)))));px+=Math.cos(an)*L;py+=Math.sin(an)*L}
-  const cs=Math.cos(rz),sn=Math.sin(rz);GFX.light(x-h.ux*1.1*sc,y-h.uy*1.1*sc,.9,5.5*sc,MINT[0]*(.5+t.q*.6),MINT[1]*(.5+t.q*.6),MINT[2]*(.5+t.q*.6),4);const fx=x+cs*1.9*sc,fy=y+sn*1.9*sc+.05;GFX.light(fx,fy,1.4,8,MINT[0],MINT[1],MINT[2],7);return m}
+  const cs=Math.cos(rz),sn=Math.sin(rz),lq=(.5+(J[0][1]+J[1][1])*.3)*(sea&&y<waterY(x)?.35:1);GFX.light(x-h.ux*1.1*sc,y-h.uy*1.1*sc,.9,5.5*sc,MINT[0]*lq,MINT[1]*lq,MINT[2]*lq,4);const fx=x+cs*1.9*sc,fy=y+sn*1.9*sc+.05;GFX.light(fx,fy,1.4,8,MINT[0],MINT[1],MINT[2],7);return m}
 function draw(){GFX.clear();if(END.on&&END.draw())return;let cx,mood=0,disc=[-.205,.128],glow=[.20,1.0];
   if(G){cx=G.cx;const p=G.p,X=cx+p.x,b=G.boss,u=cx*150/Z.CE;disc=[-.205+u*.0013,.128-u*.0003];glow=[.20-u*.0006,1+.25*sst(100,150,u)];mood=b&&b.calm?b.calm*.85:0;
     if(!p.dead&&!(p.inv>0&&p.inv<1e8&&(time>>2)%3==0))drawShip(X,p.y+.05*Math.sin(time*.055)*(1-Math.min(1,Math.hypot(THR.x,THR.y))),p.tl,SZ,-.16,THR);if(p.inv>30&&p.inv<1e8&&!p.dead&&!G.auto)GFX.sp(1,4,X,p.y,.2,1.9,1.9,MINT[0]*.5,MINT[1]*.5,MINT[2]*.5,Math.min(1,p.inv/80));
