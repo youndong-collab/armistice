@@ -19,7 +19,7 @@ STEP.p=e=>{const p=G.p;e.r=e.z<-1?-9:KIND.p.r;if(e.pk>.1){if(e.st==2)e.v*=.9;ret
     case-1:e.t=0;if(e.x<G.cx+F.hw*.60){e.st=0;e.hx=F.hw*.55;SND.sfx('charge')}return;
     case 0:{e.z=Math.min(0,e.z+.055);const X=G.cx+e.hx;e.x+=clamp((X-e.x)*.06,-.15,.15)+G.v;e.y+=clamp((clamp(p.y+(e.dy||0),floorY(e.x)+1.3,ceilY(e.x)-1.3)-e.y)*.05,-.055,.055);if(Math.abs(X-e.x)<.6&&e.z>-.1)e.c=(e.c||0)+1;if(e.c>(e.w0||26)){e.st=1;e.c=0;SND.sfx('zone')}break}
     case 1:e.x+=G.v;if(++e.c>DSW){e.st=2;e.v=.06;SND.sfx('dash')}break;
-    case 2:e.v=Math.min(.46,e.v+.016);e.x-=e.v;if(G.t%2)part({t:2,L:0,x:e.x+1.4,y:e.y,z:-.2,n:26,s0:.25,s1:.8,c:[.11,.10,.09],a:.6});if(solid(e.x-1,e.y)&&e.x<G.cx+F.hw-1){e.gone=1;boom(e.x-.6,e.y,1.3)}}};
+    case 2:e.v=Math.min(.46,e.v+.016);e.x-=e.v;if(Z.n==4)for(const h of G.th)if(!h.cut&&h.t>=h.w&&segD(e.x-1,e.y,h.x0,h.y0,h.x1,h.y1)<.7)cutTh(h);/* 달려들며 걸린 실을 끊는다 */if(G.t%2)part({t:2,L:0,x:e.x+1.4,y:e.y,z:-.2,n:26,s0:.25,s1:.8,c:[.11,.10,.09],a:.6});if(solid(e.x-1,e.y)&&e.x<G.cx+F.hw-1){e.gone=1;boom(e.x-.6,e.y,1.3)}}};
 DRAW.p=(e,put,f,dim)=>{const s=e.st;if(!dim&&s==1){const x0=G.cx-F.hw-2,k=Math.min(1,e.c/10)*(.7+.3*Math.sin(e.c*.35));GFX.sp(1,10,(x0+e.x)/2,e.y,-.4,(e.x-x0)/2,.95,1,.23,.10,.62*k,0,24)}put(M.oldc,mm(T(e.x,e.y+(s==1?Math.sin(e.c*1.3)*.03:0),e.z),mm(RZ(s==2?0:Math.sin(e.t*.05)*.05),mm(RY(s<0?-.25:-.16),S(s<0?1:-1,1,1)))),f);if(dim||s<0)return;const k=s==1?1.5:.8;GFX.sp(1,0,e.x-.9,e.y+.02,e.z+.5,.6*k,.45*k,RED[0]*k*.8,RED[1]*k*.8,RED[2]*k*.8);if(s==2)GFX.sp(1,3,e.x+2.1,e.y,0,1.4,.16,2.4,.9,.3)};
 const old=(y,d=0,o={})=>G.q.push({t:G.t+d,f:()=>foe('p',G.cx+F.hw+2.4,y,{st:0,hx:F.hw*.62,...o})});
 const SLP=[[86.6,3.6],[92.8,3.6],[105.2,-3.4]]; // 격납고에서 자고 있는 자리

@@ -37,7 +37,7 @@ function drawFoe(e,W,dim){if(!W&&e.pk>.03){const s=e.k=='s',j='sbtcky'.includes(
 /* ---- 차단문 : 위아래 잠금 두 개가 함께 꺼져 있어야 열린다 ---- */
 const GX=BK1-3,gateNew=open=>({t:0,o:open?1:0,open,l:[[GX-2.1,3.55,1],[GX-2.1,-4.75,0]].map(([x,y,up])=>({x,y,up,h:0,off:open?1e9:0,fl:0}))});
 function gateStep(){const g=G.gate;if(g.open){if(g.o<1){g.o=Math.min(1,g.o+.014);if(g.o==1)SND.sfx('clank')}return}if(G.cx<GX-12.1)return;if(!g.t){say('차단문','위아래 잠금을 이어서 끄면 열립니다',200);toast('중력탄을 가운데서 크게 터뜨리면 한꺼번에 끌 수도 있습니다',300)}g.t++;
-  for(const l of g.l){if(l.fl)l.fl--;if(l.off)l.off--;else if(g.t%20==0&&l.h>0)l.h-=.5}if(g.ho)g.ho--;if(g.t%260==186){g.hy=g.t%520<260?1.5:-1.9;g.ho=62;SND.sfx('clank');for(let i=0;i<2;i++)G.q.push({t:G.t+16+i*19,f:()=>{if(!g.open)foe('d',GX-.1,g.hy,{mv:'sine',y0:g.hy,ph:0,amp:1.5,shoot:i?0:45,em:17})}})}
+  for(const l of g.l){if(l.fl)l.fl--;if(l.off)l.off--;else if(g.t%20==0&&l.h>0)l.h-=.5}if(g.ho)g.ho--;if(g.t%260==186){g.hy=g.t%520<260==LP<2?1.5:-1.9;g.ho=62;SND.sfx('clank');for(let i=0;i<2;i++)G.q.push({t:G.t+16+i*19,f:()=>{if(!g.open)foe('d',GX-.1,g.hy,{mv:'sine',y0:g.hy,ph:0,amp:1.5,shoot:i?0:45,em:17})}})}
   if(g.l[0].off&&g.l[1].off||g.t>60*15){g.open=1;g.by=g.t<=60*15;for(const l of g.l){l.off=1e9;boom(l.x,l.y,1)}SND.sfx('gate');shake(14);if(g.by)addScore(2000);say('열렸습니다',g.by?'+2,000':'',90)}}
 function gateDraw(){const g=G.gate;if(Math.abs(GX-G.cx)>F.hw+4)return;const lo=-6.3,hi=5.1,md=-.55,k=1-g.o*.93;GFX.put(M.door,mm(T(GX,hi-(hi-md)*k,-.3),S(1,(hi-md)*k,1.5)));GFX.put(M.door,mm(T(GX,lo,-.3),S(1,(md-lo)*k,1.5)));
   if(g.ho>0){const k=Math.min(1,(62-g.ho)/10,g.ho/12);for(const s of[1,-1])GFX.put(M.lid,mm(T(GX-.80,g.hy+.86*s,-.3),RZ(s*(1.5-1.35*k))));GFX.sp(1,0,GX-1.15,g.hy,-.6,1.0*k,.9*k,.26*k,.30*k,.32*k)}
@@ -51,7 +51,7 @@ const bossM=b=>mm(T(G.cx+b.x+(b.jx||0),b.y+(b.jy||0),-3.6),mm(RZ(-.03),mm(RY(.60
 // 깊이가 있는 점을 싸움 면(z=0) 위에 보이는 자리로 옮긴다
 const flat=p=>{const k=37.6/(37.6-p[2]);return[G.cx+(p[0]-G.cx)*k,1.35+(p[1]-1.35)*k]};
 const NEXT=['volley','zones','charge','open','volley','drones','zones','open','zones','charge','open'];
-function bossStep(){const b=G.boss,m=bossM(b);b.t++;b.at++;if(b.fl)b.fl--;b.spin+=b.sp;const rage=b.hp<b.max*.45,co=flat(tp(m,[-.7,0,0]));b.cx=co[0];b.cy=co[1];b.jx=b.jy=0;const go=a=>{b.ai=a;b.at=0},next=()=>go(NEXT[b.n++%NEXT.length]);
+function bossStep(){const b=G.boss,m=bossM(b);b.t++;b.at++;if(b.fl)b.fl--;b.spin+=b.sp;const rage=b.hp<b.max*RG(.45),co=flat(tp(m,[-.7,0,0]));b.cx=co[0];b.cy=co[1];b.jx=b.jy=0;const go=a=>{b.ai=a;b.at=0},next=()=>go(NEXT[b.n++%NEXT.length]);
   TUR.forEach(([x,a,s],i)=>{const h=tp(m,[x,Math.cos(a+.16)*BR*.93+.7,Math.sin(a+.16)*BR*.93]),f=flat(h);b.tp=b.tp||[];b.tp[i]=f;let w=aimP(f[0],f[1])-Math.PI;w=-clamp(Math.atan2(Math.sin(w),Math.cos(w)),-.7,.9);b.ta[i]=lerp(b.ta[i],w,.04);if(b.rec[i])b.rec[i]--});
   const shotT=(i,n=1,sp=.12)=>{const f=b.tp[i],A=Math.PI-b.ta[i],x=f[0]+Math.cos(A)*3,y=f[1]+Math.sin(A)*3;for(let k=0;k<n;k++)fire(x,y,A+(k-(n-1)/2)*.22,sp);flashAt(x,y,.9);b.rec[i]=10;SND.sfx('cannon')};
   const want={in:0,volley:0,zones:0,drones:0,charge:0,open:1,dead:1}[b.ai],o0=b.op;b.op=clamp(b.op+(want?.025:-.035));if(o0==0&&b.op>0&&b.ai=='open')SND.sfx('vent');

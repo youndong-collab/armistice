@@ -5,7 +5,7 @@ const PLK=.3; // 앞판에 맞은 보통 탄이 주는 피해의 몫
 Object.assign(KIND,{w:{hp:5,r:.85,pt:200},a:{hp:16,r:1.35,pt:800},h:{hp:2,r:.85,pt:150}});
 
 /* ---- 프레스 : 붉은 기둥으로 알린 뒤 내려친다. 한 박자 = 쉼 ~110, 예고 ~158, 내려침 ~166, 멈춤 ~196, 올라감 ~230 ---- */
-const ramK=u=>u<158?0:u<166?((u-158)/8)**2:u<196?1:1-sst(196,230,u),ramU=r=>r.t0!=null?G.t-r.t0+110:(G.t+r.ph)%S2.RT,RW=1.65;
+const ramK=u=>u<158?0:u<166?((u-158)/8)**2:u<196?1:1-sst(196,230,u),ramU=r=>r.t0!=null?G.t-r.t0+110:(G.t+r.ph)%S2.RT+230-S2.RT,RW=1.65; // RT가 230보다 짧으면(2회차) 그만큼 쉬는 동안이 준다
 const ramNew=(x,to)=>({x,rest:ceilY(x)-.1,to:to??floorY(x),t0:G.t+18,e:ceilY(x)-.1,u:92});
 function pre2(){const p=G.p,X=G.cx+p.x,L=[...S2.SLABS];for(const r of G.rams){if(Math.abs(r.x-G.cx)>F.hw+6)continue;const u=r.u=ramU(r),near=Math.abs(r.x-G.cx)<F.hw+2;r.e=lerp(r.rest,r.to,ramK(u));if(r.t0!=null&&u>=230){r.gone=1;continue}L.push(r.up?[r.x-RW,r.x+RW,-16,r.e]:[r.x-RW,r.x+RW,r.e,18]);
     if(near&&u==(r.t0!=null?96:114))SND.sfx('hiss');if(near&&u==166){SND.sfx('slam');shake(r.up?3:6);for(let i=0;i<4;i++)dust(r.x+rnd(-1.9,1.9),r.e+(r.up?.2:.1),.9);sparks(r.x,r.e+(r.up?.1:-.1)*2,7,[2.6,1.7,.9],.16,r.up?.2:3.4,r.up?2.9:6)}
@@ -15,7 +15,7 @@ function ramDraw(){for(const r of G.rams){if(Math.abs(r.x-G.cx)>F.hw+6||r.gone)c
     const w0=r.t0!=null?92:110;if(u>=w0&&u<164){const k=Math.min(1,(u-w0)/12)*(.7+.3*Math.sin(u*.35)),a=Math.min(r.e,r.to),b=Math.max(r.e,r.to);if(b-a>.3)GFX.sp(1,10,r.x,(a+b)/2,-.4,RW,(b-a)/2,1,.23,.10,.62*k,0,5)}}}
 
 /* ---- 쇳물 : 방울 하나하나가 떨어진다. 중력탄 곁에서는 휘어 빨려 든다 ---- */
-const lavaY=x=>x>S2.PA&&x<S2.PB?S2.lava(G.cx):x>S2.SA&&x<S2.SB?-5.9:-99; // 분쇄기의 이빨도 쇳물처럼 닿으면 끝이다
+const lavaY=x=>Z.n!=2?-99:x>S2.PA&&x<S2.PB?S2.lava(G.cx):x>S2.SA&&x<S2.SB?-5.9:-99; // 분쇄기의 이빨도 쇳물처럼 닿으면 끝이다
 // 줄기 하나의 상태 : 0 멎음, 0~1 곧 쏟아짐, 2 쏟아지는 중
 const pourSt=q=>{if(q.t0!=null){const v=G.t-q.t0;return v<60?v/60:v<q.n?2:0}const u=(G.t+q.ph)%330,c=G.cx+(u<115?-u:330-u)*.05;if(q.x-c<-F.hw*.2)return 0; // 왼쪽으로 지나간 바가지는 비었다. 화면 끝과 쇳물 사이에 끼지 않게
   return u<115?2:u>278?(u-278)/52:0};
@@ -59,7 +59,7 @@ function armStep(b,a){const p=G.p,[px,py]=armP(b,a);a.px=px;a.py=py;if(a.fl)a.fl
   if(t>=62&&!p.dead){const X=G.cx+p.x-px,Y=p.y-py,c=Math.cos(a.a),s=Math.sin(a.a),u=clamp(X*c+Y*s,0,a.len+1.1);if(Math.hypot(X-c*u,Y-s*u)<.80+(u>a.len-.6?.25:0))hurt()}}
 const grab=(b,i)=>{const a=b.arm[i].off?b.arm[1-i]:b.arm[i];if(!a.off&&!a.st){a.st=1;a.t=0}};
 function armHit(a,d,x,y){a.hp-=d;a.fl=3;sparks(x,y,3,[2.4,1.8,1],.14);SND.sfx('hit');if(a.hp<=0){const[X,Y]=armTip(a);boom(X,Y,1.5);boom(lerp(a.px,X,.4),lerp(a.py,Y,.4),1.1);a.off=950;a.st=0;addScore(1500);if(!G.boss.told){G.boss.told=1;toast('집게팔이 부러졌습니다. 다시 달기 전에 몰아붙이세요',170)}}}
-function b2Step(){const b=G.boss,m=b2M(b),p=G.p,co=flat(tp(m,[-.4,B2Y,0])),rage=b.hp<b.max*.45;b.t++;b.at++;if(b.fl)b.fl--;b.cx=co[0];b.cy=co[1];b.jx=b.jy=0;const go=a=>{b.ai=a;b.at=0},next=()=>{let a=B2S[b.n++%B2S.length];if(a=='weld'&&rage)a='pour';if((a=='grab'||a=='weld')&&b.arm.every(a=>a.off))a='make';go(a)},t=b.at;
+function b2Step(){const b=G.boss,m=b2M(b),p=G.p,co=flat(tp(m,[-.4,B2Y,0])),rage=b.hp<b.max*RG(.45);b.t++;b.at++;if(b.fl)b.fl--;b.cx=co[0];b.cy=co[1];b.jx=b.jy=0;const go=a=>{b.ai=a;b.at=0},next=()=>{let a=B2S[b.n++%B2S.length];if(a=='weld'&&rage)a='pour';if((a=='grab'||a=='weld')&&b.arm.every(a=>a.off))a='make';go(a)},t=b.at;
   const o0=b.op;b.op=clamp(b.op+(b.ai=='make'||b.ai=='dead'?.025:-.035));if(!o0&&b.op&&b.ai=='make')SND.sfx('vent');for(const a of b.arm)armStep(b,a);
   const weld=(i,n)=>{const a=b.arm[i].off?b.arm[1-i]:b.arm[i];if(a.off||a.st)return;const[x,y]=armTip(a),A=aimP(x,y);for(let k=0;k<n;k++)fire(x,y,A+(k-(n-1)/2)*.24,.115);flashAt(x,y,.8);a.a+=.06;SND.sfx('cannon')};
   switch(b.ai){

@@ -57,6 +57,6 @@ function step(){const s=SCN[E.i],last=E.i==SCN.length-1;
   if(t==(s.t0||36))cap(s.sub,s.txt);if(t==(s.t1||s.len-44))cap();if(s.raw)autoStep();s.go(t);if(t>=s.len&&!last)set(E.i+1)}
 // 그리기. 첫 장면은 싸움이 끝난 자리를 그대로 이어 그리므로, 카메라만 넘기고 0을 돌려준다
 function draw(){const s=SCN[E.i],v=s.view(E.t);if(s.raw){o.cam=v;return 0}o.cam=null;const{cx,...c}=v;world(cx,{disc:[-.205,.128],mood:0,...c},c.glow||[.20,1.0]);return 1}
-function epi(){E.done=1;$('skip').hidden=true;box.className='on end';panel(`<img id="logo" src="logo.webp" alt="종전 이후"><p class="sub">종전 명령을 전했습니다</p><dl>${E.st.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><div class="row main"><button type="button" class="go" data-a="title">처음 화면</button></div>`,'epi')}
+function epi(){E.done=1;$('skip').hidden=true;box.className='on end';panel(`<img id="logo" src="logo.webp" alt="종전 이후"><p class="sub">${LP>1?'남은 부대까지 종전 명령을 전했습니다':'종전 명령을 전했습니다'}</p><dl>${E.st.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><div class="row main">${LP>1?btn('title','처음 화면','go'):btn('two','2회차 출격','go')+btn('title','처음 화면','sub2')}</div>${LP>1?'':'<p class="hp">명령을 듣지 못한 부대가 남아 있습니다. 배치가 바뀌고 부대가 뒤섞입니다</p>'}`,'epi')}
 const o={on:0,rush:0,cam:null,start,skip,step,draw,S:SCN,set,get E(){return E},off(){if(!o.on)return;const p=SCN[E.i];if(p&&p.out)p.out();o.on=o.rush=0;o.cam=null;cap();$('skip').hidden=false}};
 return o})();

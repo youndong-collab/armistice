@@ -12,7 +12,7 @@ function lampHit(b,d,x,y){const l=b.lamp;if(l.off)return;l.hp-=d;l.fl=3;sparks(x
 function lampStep(b,on){const l=b.lamp,p=G.p;if(l.fl)l.fl--;if(l.off){b.on=0;if(l.off%16==0)part({t:2,L:0,x:b.lx,y:b.ly+.3,z:.2,vy:.035,n:50,s0:.4,s1:1.2,c:[.10,.11,.11],a:.7});if(!--l.off){l.hp=LAMPHP;SND.sfx('spot');toast('탐조등이 다시 켜졌습니다',110)}return}
   b.on=lerp(b.on||0,on?1:0,.07);const want=on&&!G.wet&&!p.dead?aimP(b.lx,b.ly):Math.PI+.38+Math.sin(b.t*.017)*.34;let d=want-b.sa;d=Math.atan2(Math.sin(d),Math.cos(d));b.sa+=clamp(d*.08,-.019,.019);
   if(!on||b.on<.7||p.dead){b.lit=0;return}const A=aimP(b.lx,b.ly),e=Math.abs(Math.atan2(Math.sin(A-b.sa),Math.cos(A-b.sa)));if(!G.wet&&e<.115){b.lit++;if(b.lit==1)SND.sfx('lock');if(b.lit==26){gunB(b,3);b.lit=-34}}else if(b.lit>0)b.lit=Math.max(0,b.lit-2);else if(b.lit<0)b.lit++}
-function b3Step(){const b=G.boss,p=G.p,rage=b.hp<b.max*.45;b.t++;b.at++;if(b.fl)b.fl--;if(b.rc)b.rc--;b.y=lerp(b.y,(SEA.lv+2.3)*.72+Math.sin(b.t*.021)*.22,.06);b.rl=Math.sin(b.t*.017)*.014;
+function b3Step(){const b=G.boss,p=G.p,rage=b.hp<b.max*RG(.45);b.t++;b.at++;if(b.fl)b.fl--;if(b.rc)b.rc--;b.y=lerp(b.y,(SEA.lv+2.3)*.72+Math.sin(b.t*.021)*.22,.06);b.rl=Math.sin(b.t*.017)*.014;
   const m=b3M(b),co=flat(tp(m,[-.4,B3Y,0])),la=flat(tp(m,B3L)),gu=flat(tp(m,B3G));b.cx=co[0];b.cy=co[1];b.lx=la[0];b.ly=la[1];b.gx=gu[0]-1;b.gy=gu[1];
   // 지치면 : 비출 때는 물을 빼서 숨을 곳을 줄이고, 폭뢰를 던질 때는 물을 채운다
   G.wo+=clamp(b.wo-G.wo,-.032,.032);

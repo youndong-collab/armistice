@@ -18,7 +18,7 @@ const WVW=74,weave=(b,k)=>{const L=G.cx-F.hw-1,R=b.cx-1.3,p=G.p,o={w:WVW,life:13
   if(k=='fan'){for(const[y,n]of[[-7.4,.60],[-1.9+clamp(p.y*.3,-1,1),.70],[4.6,.60]])add(L,y,R,b.cy*.6+y*.18,n)}
   if(k=='cross'){add(L,8.4,R,-5.6,.68);add(L,-8.4,R,5.6,.68)}
   if(k=='cols'){const x=G.cx+clamp(p.x,-F.hw+5.6,4);add(x-3.6,10.8,x-3.6,-10.8,.45);add(x+3.6,10.8,x+3.6,-10.8,.55)}};
-function b4Step(){const b=G.boss,p=G.p,rage=b.hp<b.max*.45;b.t++;b.at++;if(b.fl)b.fl--;
+function b4Step(){const b=G.boss,p=G.p,rage=b.hp<b.max*RG(.45);b.t++;b.at++;if(b.fl)b.fl--;
   if(b.ai!='dead'){const wy=b.ai=='in'?lerp(19,0,sst(0,190,b.at)):Math.sin(b.t*.013)*1.5;b.y=lerp(b.y,wy,b.ai=='in'?1:.03);b.x=b.home+Math.sin(b.t*.009)*.25;b.rl=Math.sin(b.t*.019)*.03}
   const m=b4M(b),co=flat(tp(m,[-1.3,0,0]));b.cx=co[0];b.cy=co[1];b4Leg(b);
   const go=a=>{b.ai=a;b.at=0},next=()=>{let a=B4S[b.n++%B4S.length];if(a=='stab'&&b.kn.every(k=>k.off))a='brood';go(a)},t=b.at,o0=b.op,sp=x=>clamp(x,-F.hw+2.2,b.cx-G.cx-4);

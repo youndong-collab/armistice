@@ -21,7 +21,7 @@ const BTR=38,BLK=42,BFR=40,BSH=BTR+BLK+BFR+6,beamAt=b=>{const m=b.bm,p=G.p,ox=b.
   if(m.t==1)SND.sfx('beamup');if(m.t==BTR)SND.sfx('zone');if(m.t==BTR+BLK){SND.sfx('beam');shake(6)}m.on=m.t>BTR+BLK&&m.t<=BTR+BLK+BFR;if(m.on){shake(2);const dx=G.cx+p.x-ox,dy=p.y-oy,c=Math.cos(m.a),s=Math.sin(m.a);if(!p.dead&&dx*c+dy*s>0&&Math.abs(dy*c-dx*s)<.92)hurt()}if(m.t>=BSH-4)b.bm=null};
 function b5Step(){const b=G.boss,p=G.p;b.t++;b.at++;if(b.fl)b.fl--;const go=a=>{b.ai=a;b.at=0},t=b.at,o0=b.op;
   const next=()=>{const Q=B5S[b.pz];let a=Q[b.n++%Q.length];if(a=='lock'&&b.tm[1].off)a='burn';if(a=='flip'&&b.tm[0].off)a='sort';go(a)};
-  if(b.ai!='dead'&&b.ai!='in'){const z=b.hp<b.max*.42?2:b.hp<b.max*.75?1:0;if(z>b.pz){b.pz=z;b.n=0;b.bm=null;b.tm.forEach(tmFix);SND.sfx('horn');shake(9);boom(b.cx,b.cy+2,1.4);go('renew');return}b.tm.forEach(k=>{if(k.off&&++k.off>TMR&&tmFix(k))toast('사령 장치가 단자를 다시 이었습니다',120)})}
+  if(b.ai!='dead'&&b.ai!='in'){const z=b.hp<b.max*RG(.42)?2:b.hp<b.max*RG(.75)?1:0;if(z>b.pz){b.pz=z;b.n=0;b.bm=null;b.tm.forEach(tmFix);SND.sfx('horn');shake(9);boom(b.cx,b.cy+2,1.4);go('renew');return}b.tm.forEach(k=>{if(k.off&&++k.off>TMR&&tmFix(k))toast('사령 장치가 단자를 다시 이었습니다',120)})}
   if(b.ai!='dead'){b.ph+=[.013,.017,.021][b.pz];const w=b.ai=='in'||b.ai=='renew'?0:b.ai=='burn'?clamp(p.y-.5,-4,4):Math.sin(b.ph)*(2.6+b.pz*.5);b.ey=b.ai=='burn'&&b.bm&&b.bm.t>BTR-6?b.ey:lerp(b.ey,w,.05)}
   const m=b5M(b),co=flat(tp(m,[-2.3,b.ey+.5,0]));b.cx=co[0];b.cy=co[1];b.tm.forEach((k,i)=>{const f=flat(tp(m,TM5[i]));k.x=f[0];k.y=f[1];if(k.fl)k.fl--});
   const wo=b.ai=='read'||b.ai=='dead'?1:b.ai=='burn'?.5:0;b.op=b.op<wo?Math.min(wo,b.op+.026):Math.max(wo,b.op-.03);if(!o0&&b.op&&b.ai=='read')SND.sfx('vent');
