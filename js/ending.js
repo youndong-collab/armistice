@@ -13,6 +13,12 @@ const spr=new Mesh(3,b=>{b.p('#5a7038',.8,0,.02,0);b.tube([[0,-.3,0],[.03,.12,.0
   const leaf=(y,a,l,t)=>b.in(0,y,0,0,a,t,1,b=>{const n=6,w=.40*l;b.p('#76994a',.75,0,.03,0);for(const s of[1,-1])for(let i=0;i<n;i++){const u=i/n,v=(i+1)/n,W=k=>Math.sin(Math.PI*Math.pow(k,.8))*w,H=k=>k*l*.42-k*k*l*.50;const q=[[u*l,H(u),0],[v*l,H(v),0],[v*l,H(v)+W(v)*.32,s*W(v)],[u*l,H(u)+W(u)*.32,s*W(u)]];b.quad(...(s>0?q:q.slice().reverse()),norm([0,1,-s*.3]))}});
   leaf(.17,.35,.34,.30);leaf(.20,2.85,.32,.36);leaf(.33,-.45,.24,.75);leaf(.33,2.1,.22,.85)});
 let E,L=[];
+/* 기록을 모두 모았을 때만 새벽 앞에 끼어드는 장면 : 전령기가 무인 지대 위를 날며 열다섯 통을 바람에 부친다 */
+const MAIL={n:1,x:247,len:340,sub:'무인 지대',txt:'사람들이 남긴 말 열다섯 통을 부칩니다.',
+  in(){L=RECS.map((r,i)=>({d:46+i*13,x:0,y:0,o:i*2.4,s:.62+.14*h2(i,2),z:-1.6+3.2*h2(i,4)}));this.f=t=>[lerp(-F.hw*1.15,F.hw*.62,sst(-60,300,t)),1.2+Math.sin(t*.017)*.5]},
+  go(t){G.off=.4+.2*sst(0,300,t);const[x,y]=this.f(t);for(const e of L){if(t==e.d){e.x=x-1.6;e.y=y+.5;SND.sfx('flap')}if(t>e.d){const u=t-e.d;e.x-=.012+.05*Math.exp(-u*.03);e.y+=.013*Math.sin(u*.05+e.o)+.006+.012*(1-Math.exp(-u*.02))}}},
+  view(t){const cx=G.cx+t*.01,[x,y]=this.f(t);drawShip(G.cx+x,y,.05,1.15,-.30,{...HOV,x:.75,y:Math.cos(t*.017)*.2});for(const e of L)if(t>e.d){const u=t-e.d;leafPut(G.cx+e.x,e.y,e.z,Math.sin(u*.045+e.o)*.7,u*.06+e.o,e.s*Math.min(1,u/12)*1.5)}
+    return{cx,eye:[cx,1.2,33-t*.006],at:[cx,.3,0],mood:.45,env:mix(ENV1,DAWN,.35+.15*sst(0,340,t)),disc:[.12,.06],glow:[.24,1.2]}}};
 /* ---- 장면. in 들어올 때 한 번, go 걸음마다, view 그리기(카메라와 하늘을 돌려준다) ---- */
 const SCN=[
  {n:5,len:300,sub:'텅 빈 지휘소',txt:'300년 만에 덧문이 열립니다.',
@@ -47,7 +53,7 @@ const dim=(e,k)=>({...e,key:e.key.map(v=>v*k),rim:e.rim.map(v=>v*k),a0:e.a0.map(
 const cap=(a,b)=>{const c=$('cap');if(b)c.innerHTML=(a?`<b>${a}</b>`:'')+`<span>${b}</span>`;c.classList.toggle('on',!!b)};
 const ready=n=>{const o=prep(n);return o.done};
 function set(i){const s=SCN[i],p=SCN[E.i];if(p&&p.out)p.out();E.i=i;E.t=0;cap();if(!s.raw){if(Z.n!=s.n)useStage(s.n);G=newG(s.x,0);G.sent=Z.SENT.map(()=>1);G.ev=Z.EV.length;parts=[];lights=[];shk=0;if(Z.start)Z.start(0);G.boss={calm:s.n==2?0:1,ai:'dead',hp:0,max:1};G.off=0}if(s.in)s.in();const x=SCN[i+1];if(x&&x.n!=Z.n)prep(x.n)}
-function start(){state='end';E={i:-1,t:0,st:stats(),skip:0,done:0};o.on=1;quietHud();save('hi',hi);box.className='on cine end';ui.hidden=true;G.auto=[-F.hw*.42,.4,0];G.p.inv=1e9;set(0)}
+function start(){{const i=SCN.indexOf(MAIL),all=recAll();if(all&&i<0)SCN.splice(SCN.length-1,0,MAIL);else if(!all&&i>=0)SCN.splice(i,1)}state='end';E={i:-1,t:0,st:[...stats(),['기록',recs.size+' / '+RECS.length]],skip:0,done:0};o.on=1;quietHud();save('hi',hi);box.className='on cine end';ui.hidden=true;G.auto=[-F.hw*.42,.4,0];G.p.inv=1e9;set(0)}
 // 건너뛰기 : 어두워진 뒤 마지막 장면의 끝으로 간다
 function skip(){if(!o.on||E.done||E.skip)return;E.skip=1;o.rush=1;prep(1);$('skip').hidden=true}
 function step(){const s=SCN[E.i],last=E.i==SCN.length-1;
