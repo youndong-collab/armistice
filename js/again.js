@@ -1,6 +1,7 @@
 'use strict';
 /* 종전 이후 : 2회차. 결말을 본 뒤에 열린다. 명령을 듣지 못한 부대들이 남아 있고, 구역마다 있던 부대가 서로 뒤섞여 있다.
    탄을 늘리지 않는다. 적의 배치와 나오는 순서, 장치의 박자, 보스가 명령을 내리는 순서를 바꾸고, 보스가 더 일찍 지친 싸움(rage)으로 들어간다.
+   길에서는 작은 적의 탄이 10%(1구역은 7%) 빠르고 감시포가 더 자주 쏜다(foes.js의 fire와 STEP.s). 보스는 아래 L2B가 공격을 겹친다.
    1회차의 표는 그대로 두고, 구역이 시작될 때 lapSet이 바꿔 끼운다 */
 let LP=1; // 지금 몇 회차인가
 const RG=k=>LP>1?k+(1-k)*.4:k; // 보스가 지치는 체력. 45% → 67%, 75% → 85%, 42% → 65%
@@ -67,16 +68,73 @@ sw:()=>{const N=[.70,.50,.35, .66,.30,.60,.70,.25,.5,.36, .3,.62,.5,.70,.5,.55,.
   return[[WEB,W],[SPN,SPN.map(([x,y,L,w])=>[x,y,L,-w*1.1])],[CLB,CLB.map(c=>({...c,up:c.up?0:1,ph:(c.ph+170)%360}))],[B4S,['stab','brood','make','weave','stab','weave','make']]]}},
 
 /* ---- 5구역 : 온 세상의 부대가 지휘소를 지키러 와 있다. 사령실에서도 중력이 뒤집힌다 ---- */
-5:{mesh:['saw','carr','spid','wire'],
+5:{mesh:['saw','carr','spid','wire','knot','anc','hot'],
 EV:[[3,()=>wave(5,3,'sine',{sh:0})],[8,()=>{saw(0);saw(0,60)}],[12,()=>gold(1)],[15,()=>wave(4,5,'dive',{gap:26})],[19,()=>old(-2)],[23,()=>spid(7,3)],[27,()=>rely(2)],[31,()=>wave(5,-1,'sine',{amp:1.4,odd:1})],[35,()=>gold(-1)],[36,()=>say('총사령부','109,580일째 응답이 없습니다',170)],[38,()=>core(1)],[41,()=>carr(1.4)],[46,()=>{old(.6);old(-2.6,64)}],
-  [51,()=>wave(4,-3.6,'dive',{gap:24})],[55,()=>{saw(0);saw(1,44)}],[60,()=>gold(-3.4)],[63,()=>old(4)],[66,()=>wave(5,3.6,'sine',{amp:1})],[71,()=>carr(-3.4)],[76,()=>rely(3)],[80,()=>{old(-3.4);old(4,56)}],[85,()=>wave(4,-4,'sine',{amp:.8})],[89,()=>gold(3)],[93,()=>{saw(0);saw(1,36)}],
+  [51,()=>wave(4,-3.6,'dive',{gap:24})],[55,()=>{saw(0);saw(1,44)}],[58,()=>old(-3,20)],[60,()=>gold(-3.4)],[63,()=>old(4)],[66,()=>wave(5,3.6,'sine',{amp:1})],[71,()=>carr(-3.4)],[76,()=>rely(3)],[80,()=>{old(-3.4);old(4,56)}],[85,()=>wave(4,-4,'sine',{amp:.8})],[89,()=>gold(3)],[93,()=>{saw(0);saw(1,36)}],
   [98,()=>say('명령 보존실','서랍장이 오르내립니다. 틈으로 지나가세요',190)],[102,()=>wave(4,0,'arc',{sh:80})],[110,()=>gold(0)],[117,()=>wave(4,0,'arc',{sh:60})],[125,()=>wave(3,0,'arc',{sh:0})],[133,()=>wave(4,0,'arc',{sh:70,odd:1})],[140,()=>gold(0)],[146,()=>wave(4,0,'arc')],[152,()=>wave(3,0,'arc',{sh:60})],
-  [157,()=>rely(.6)],[162,()=>wave(4,-2,'sine',{amp:1.4})],[168,()=>say('근무석','아무도 앉아 있지 않습니다',150)],[171,()=>gold(0)],[176,()=>{flip();toast('의자가 붉은 띠를 따라 쏟아집니다',190)}],[181,()=>old(-2)],[185,()=>wave(4,1,'sine',{amp:1.4})],[188,flip],[193,()=>gold(1)],[199,()=>old(2)],[203,flip],[208,()=>rely(-1.2)],[215,flip],[219,()=>wave(4,0,'sine',{amp:2})],[224,()=>gold(-1)],[228,()=>old(1)],
-  [234,()=>wave(4,3,'dive',{gap:22})],[240,()=>{say('사령실','같은 명령을 되풀이하는 소리가 들립니다',170);old(2,30)}],[245,()=>gold(1)],[249,flip],[254,()=>rely(1,{n:5})],[258,()=>wave(5,-2,'sine',{amp:1.2,odd:1})],[262,flip],[267,()=>{old(-2);old(2,50)}],[271,()=>gold(-1)],[275,()=>{saw(0);saw(1,36)}],[280,()=>carr(0)],[284,()=>{old(0,0,{dy:2});wave(4,4,'sine',{amp:1})}],[288,()=>gold(2)],[292,()=>rely(-1.6,{n:5})],[296,()=>{old(-3);old(0,46);old(3,92)}]],
+  [157,()=>rely(.6)],[162,()=>wave(4,-2,'sine',{amp:1.4})],[168,()=>say('근무석','아무도 앉아 있지 않습니다',150)],[171,()=>gold(0)],[176,()=>{flip();toast('의자가 붉은 띠를 따라 쏟아집니다',190)}],[181,()=>old(-2)],[184,()=>old(3,30)],[185,()=>wave(4,1,'sine',{amp:1.4})],[188,flip],[193,()=>gold(1)],[199,()=>old(2)],[203,flip],[208,()=>rely(-1.2)],[215,flip],[219,()=>wave(4,0,'sine',{amp:2})],[224,()=>gold(-1)],[228,()=>old(1)],
+  [234,()=>{wave(4,3,'dive',{gap:22});old(-2,40)}],[240,()=>{say('사령실','같은 명령을 되풀이하는 소리가 들립니다',170);old(2,30)}],[245,()=>gold(1)],[249,flip],[254,()=>rely(1,{n:5})],[258,()=>wave(5,-2,'sine',{amp:1.2,odd:1})],[262,flip],[267,()=>{old(-2);old(2,50)}],[271,()=>gold(-1)],[275,()=>{saw(0);saw(1,36);old(1,70)}],[280,()=>carr(0)],[284,()=>{old(0,0,{dy:2});wave(4,4,'sine',{amp:1})}],[288,()=>gold(2)],[292,()=>rely(-1.6,{n:5})],[296,()=>{old(-3);old(0,46);old(3,92)}]],
 SENT:[[14,0],[24.4,0],[37,0],[58.2,0],[68.6,1],[74,0],[79.6,1],[90,0],[99,0,-3.6],[109,0],[114.4,1],[118.4,1],[126.4,0],[135.6,1],[145,0],[155.4,1],[172,1],[183.4,0],[211.4,1],[227.2,0,-1.6],[236,1],[254.6,1],[264,1,3.0],[269,0],[279,1],[284.6,0,-3.0],[292.6,0]],
-sw:()=>[[S5.SHF,S5.SHF.map(([x,g,a,v,p],i)=>[x,g,a,-v*1.1,p+i*1.7])],[RLY,[[126.4,-.6,1.4],[145.2,.6,1],[155.6,-.4,1.6]]],[B5S,[['burn','flip','read','sort','lock','read'],['flip','sort','burn','read','lock','burn','read'],['lock','burn','read','sort','flip','burn','read']]]]}};
+sw:()=>[[S5.SHF,S5.SHF.map(([x,g,a,v,p],i)=>[x,g,a,-v*1.1,p+i*1.7])],[RLY,[[126.4,-.6,1.4],[145.2,.6,1],[155.6,-.4,1.6]]],[B5S,[['burn','call','read','flip','sort','read','lock','call','read'],['call','lock','read','burn','flip','read','sort','call','read'],['lock','call','read','flip','burn','read','call','sort','read'],['burn','call','read','flip','call','read']]]]}};
 
 // 그 구역에서 더 만들어야 하는 모형
 const lapMesh=n=>LP>1?LAP[n].mesh.map(k=>M[k]):[];
 // 표를 지금 회차의 것으로 바꾼다. 처음 부를 때 1회차의 것을 따로 담아 둔다. 배열은 여러 곳에서 이름으로 쓰므로 속만 갈아 끼운다
 function lapSet(n){const a=LAP[n],Q=STG[n];if(!a.o){const S=a.sw();a.o=[Q.EV,Q.SENT,S.map(([t])=>t.slice())];a.S=S}const two=LP>1;Q.EV=two?a.EV:a.o[0];Q.SENT=two?a.SENT:a.o[1];a.S.forEach(([t,b],i)=>t.splice(0,t.length,...(two?b:a.o[2][i])));if(a.set)a.set()}
+
+/* ---- 2회차의 보스 : 1회차의 명령은 그대로 내리고, 그 위에 다른 구역의 부대와 장치가 겹쳐 온다. 부채꼴 탄은 늘리지 않는다.
+   모두 붉은 띠나 붉은 고리로 먼저 알린다. 보스의 한 걸음이 끝난 뒤 L2B가 불린다 (b.at은 그 명령의 몇 걸음째인가) ---- */
+const zn2=(b,dx)=>{const x=clamp(G.p.x+dx,-F.hw+2,b.cx-G.cx-5);if(!G.zn.some(z=>Math.abs(z.x-x)<2.4&&z.t<60))G.zn.push({x,t:0})}, // 포격 기둥
+  lone=(b,dy=0,hp=9)=>{if(G.p.dead)return;foe('p',b.cx+1.5,clamp(G.p.y+dy,-5,8),{st:0,z:-3.4,hx:b.cx-G.cx-4.4,dy,w0:16,hp,max:hp});SND.sfx('charge')}, // 옛 전령기 하나
+  ram2=b=>{const x=clamp(G.p.x,-F.hw+2.4,b2Front(b)-G.cx-2.6);if(!G.rams.some(r=>r.t0!=null&&Math.abs(r.x-G.cx-x)<3.4))G.rams.push(ramNew(G.cx+x))},
+  sky2=(b,dx=0,dy=0)=>{const x=G.cx+clamp(G.p.x+dx,-F.hw+2.6,b3Front(b)-G.cx-3.4);flare(b.gx+1,b.gy+.5,x,G.wet?waterY(x)+2+dy:G.p.y+dy,2.3)},
+  keg2=(b,dx=0)=>lob(b.gx+1.4,b.gy+.4,G.cx+clamp(G.p.x+dx,-F.hw+2.6,b3Front(b)-G.cx-3.4),G.wet?G.p.y:mid(),2.5),
+  tp2=b=>torp(clamp(G.wet?G.p.y:mid(),floorY(G.cx-6)+1,waterY(G.cx-6)-.9),0,()=>b.cx-1.4,.24);
+const L2B={
+/* 굴착 포대 : 포격이 거의 멈추지 않고, 노심을 열고 있을 때도 떨어진다 */
+1(b,t,rage,at){switch(b.ai){
+  case'volley':if(at(40))saw(0);if(rage&&at(170))zn2(b,0);break;
+  case'zones':if(at(rage?92:83))zn2(b,4);break;
+  case'drones':if(at(110))lone(b);if(rage&&at(60))zn2(b,0);break;
+  case'charge':if(at(...rage?[178]:[190]))zn2(b,0);break;
+  case'open':if(!rage&&at(300))zn2(b,0)}},
+/* 조립기 : 부러진 팔을 더 빨리 달고, 다른 명령 사이에도 프레스가 내려온다 */
+2(b,t,rage,at){for(const a of b.arm)if(a.off>780)a.off=780;switch(b.ai){
+  case'weld':if(at(120))ram2(b);break;
+  case'grab':if(!rage&&at(164))grab(b,0);break;
+  case'press':if(at(150))lone(b)}},
+/* 구조함 : 처음부터 물의 높이를 바꾼다. 물속에도 물 위에도 오래 머물 수 없다 */
+3(b,t,rage,at){if(b.lamp.off>620)b.lamp.off=620;if(!rage&&t==1)b.wo={spot:-1.5,depth:1.8,torp:1.2}[b.ai]||0;const wet=G.wet;switch(b.ai){
+  case'spot':if(at(104,206))tp2(b);break;
+  case'depth':if(at(120)&&!wet)lone(b);break;
+  case'torp':if(at(40,112,184))sky2(b,[0,3,-3][t/72|0]);break;
+  case'boat':if(at(46,236))keg2(b);break;
+  case'make':if(at(...rage?[184,304]:[130,310]))wet?keg2(b):sky2(b)}},
+/* 직조기 : 부러진 앞다리를 다시 잇는다. 실을 건 채로 찌르고, 승강로에서처럼 뒤에서도 다리가 뻗는다 */
+4(b,t,rage,at){b.kn.forEach((k,i)=>{if(k.off&&++k.off>780){k.off=0;k.hp=KNHP;part({t:4,L:1,x:k.x,y:k.y,z:.8,n:26,s0:2.6,s1:.8,c:GOLD});SND.sfx('clamp');toast('직조기가 앞다리를 다시 이었습니다',110)}});
+  const leg=(dx,s)=>{const k=b.kn[s].off?1-s:s;if(!b.kn[k].off)stab(clamp(G.p.x+dx,-F.hw+2.2,b.cx-G.cx-4),k,k?5.0:-5.2)},yarn=(y,n=.64)=>thread(G.cx-F.hw-1,y,b.cx-1.3,y,n,{w:WVW,life:120}),py=clamp(G.p.y,-4.4,5);switch(b.ai){
+  case'weave':if(at(...rage?[104,240,308]:[110,290]))leg(0,(t/68|0)&1);if(at(...rage?[160,330]:[180,350]))stabL(atY,2);break;
+  case'stab':if(at(40))yarn(py);if(at(130,220))stabL(atY,2);break;
+  case'brood':if(at(150,210,280))lone(b,[0,-2,2][t/70-2|0]);if(at(110,240))leg(0,t>200?1:0);if(at(60,190))stabL(atY,2);break;
+  case'make':if(at(120))weave(b,b.k&1?'fan':'cols');if(at(80,290))leg(0,b.k&1);if(at(200,350))stabL(atY,2);if(at(330))lone(b)}},
+/* 사령 장치 : 앞의 네 기계에 내렸던 명령을 다시 튼다(call). 마지막 38%에서는 「마지막 명령」으로 넘어간다 */
+5(b,t,rage,at){const z=b.pz,eyeBeam=()=>{if(!b.bm&&!G.p.dead)b.bm={t:0,a:Math.PI,on:0}};switch(b.ai){
+  case'lock':if(at(...z?[130,250]:[110,230]))lone(b,0,12);if(z&&at(z>1?366:308))eyeBeam();/* 서랍장이 걷힌 뒤에 */break;
+  case'sort':if(at(...z?[56,136,216]:[60,216]))band5(0);if(z>2&&at(262))eyeBeam();break;
+  case'flip':if(at(z?230:130))eyeBeam();if(z&&z<3&&at(150))lone(b,0,12);break;
+  case'burn':if(z&&t>60&&t<4*BSH&&(t-58)%BSH==0)zn2(b,0);break;
+  case'read':if(at([210,240,180,180][z]))zn2(b,0);if(at(108))flare5(b,0,0);if(at(205))lone(b,0,12);if(z>2&&at(236))eyeBeam()}}};
+// 달군 강판이 지나가는 높이를 내 자리로 잡는다. two면 그 옆 줄까지
+const band5=two=>{const y=clamp(G.p.y,-5.4,7.4);G.hs.push({y,t:0,x:null});if(two)G.hs.push({y:y>1?y-3.7:y+3.7,t:0,x:null})},
+  flare5=(b,dx,dy)=>{const tx=G.cx+clamp(G.p.x+dx,-F.hw+2.6,b.cx-G.cx-6),ty=clamp(G.p.y+dy,-6,8.6),x=b.cx-.7,y=b.cy;G.fl.push({x,y,x0:x,y0:y,tx,ty,R:2.3,t:0});SND.sfx('flare')};
+// 재생 : 네 기계의 공격을 차례로. 끝나면 1을 돌려준다
+const CALL5=['굴착 포대 7호','조립기 12호','구조함 등대','직조기 베틀'];
+function callStep(b,t){if(t==1){b.cw=(b.cn=(b.cn??-1)+1)%4;say('','명령 재생 : '+CALL5[b.cw],110);SND.sfx('horn');if(!b.s3){b.s3=1;toast('앞서 만난 기계들의 공격을 차례로 되풀이합니다',180)}}
+  const k=b.cw,i=[[12,38,64,90,120,146,172],[12,104,196],[12,38,64,96,122,148,184,210],[14,150]][k].indexOf(t),z=b.pz;if(i>=0){if(k==0)zn2(b,[0,5,-5,0,-4.4,4.4,0][i]);if(k==1)band5(1);if(k==2)flare5(b,[0,3.8,-3.6,0,-4,3,0,0][i],[0,1.4,-1,0,2,-2,0,2.6][i]);if(k==3)weave(b,[['lane','cols'],['fan','cross']][(b.cn>>2)&1][i])}
+  if(k==0&&(t==76||t==190))lone(b,0,12);if(k==0&&z&&(t==104||t==216))eye5(b,3);if(k==1&&(t==150||z&&t==240))eye5(b,3);if(k==2&&(t==84||t==170))eye5(b,3);if(k==3&&(t==112||t==256))lone(b,0,12);
+  // 명령이 갱신될수록 다른 기계가 더 거든다
+  if(t==130||z&&t==220||z>1&&t==60){if(k==0)flare5(b,0,0);if(k==1||k==3)zn2(b,0);if(k==2)lone(b,0,12)}return t>[250,300,270,330][k]}
+for(const n in L2B){const B=STG[n].B,st=B.step,dr=B.draw,nw=B.new,lend=n==5;
+  B.new=()=>{const b=nw();if(LP>1){b.hp=b.max=Math.round(b.max*[0,1.1,1.05,1.1,1.14,1.18][n]);if(lend)Object.assign(G,{hs:[],th:[],fl:[]})}return b};
+  B.step=()=>{st();const b=G.boss;if(LP<2||!b||b.calm!=null&&b.ai!='dead')return;if(lend&&G.hs){if(b.ai=='dead'){if(b.at<3){for(const h of G.th)cutTh(h,1);G.hs=[];G.fl=[]}}thStep();const s=G.sl;G.sl=[];hotStep();G.sl=s;/* 강판은 기체만 태우고 길은 막지 않는다 */flStep()}if(b.ai!='dead'&&b.ai!='in')L2B[n](b,b.at,b.hp<b.max*RG(.45),(...k)=>k.includes(b.at))};
+  B.draw=()=>{dr();if(LP>1&&lend&&G.hs){hotDraw();thDraw();flDraw()}}}

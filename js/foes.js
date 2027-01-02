@@ -2,7 +2,7 @@
 /* 종전 이후 : 적과 물결, 차단문, 굴착 포대. 적의 x는 전장의 좌표이고, G.cx가 화면 가운데다 */
 const KIND={d:{hp:2,r:.85,pt:100},g:{hp:5,r:1.0,pt:300},s:{hp:9,r:.95,pt:400},b:{hp:22,r:1.5,pt:1200},r:{hp:3,r:.8,pt:50}};
 const foe=(k,x,y,o={})=>{const K=KIND[k],e={k,x,y,z:0,vx:0,vy:0,t:0,fl:0,hp:K.hp,r:K.r,rot:rnd(0,6),...o};e.max=e.hp;G.es.push(e);return e};
-const fire=(x,y,a,v=.135)=>{if(G.eb.length<90)G.eb.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0})};
+const fire=(x,y,a,v=.135)=>{if(LP>1&&!G.boss)v*=Z.n>1?1.1:1.07;if(G.eb.length<90)G.eb.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0})};
 const aimP=(x,y)=>Math.atan2(G.p.y-y,G.cx+G.p.x-x);
 // 떼 : n마리가 gap걸음 간격으로 나온다. mv 움직임(sine, dive, low)
 const wave=(n,y,mv='sine',o={})=>{for(let i=0;i<n;i++)G.q.push({t:G.t+i*(o.gap||17),f:()=>foe('d',G.cx+F.hw+2,y+(o.dy||0)*i,{mv,y0:y+(o.dy||0)*i,ph:i*.5,shoot:(i%2==(o.odd||0))?(o.sh??70)+i*6:0,...o})})};
@@ -20,7 +20,7 @@ const MOVE={
 const STEP={
   d(e){MOVE[e.mv](e);if(e.shoot&&e.t==e.shoot&&e.x>G.cx+G.p.x+5&&e.x<G.cx+F.hw){const a=aimP(e.x-.8,e.y);fire(e.x-.8,e.y,a);SND.sfx('eshot')}},
   g(e){MOVE[e.mv](e)},b:e=>MOVE.balloon(e),
-  s(e){const on=e.x<G.cx+F.hw-.5;e.nk=lerp(e.nk??.15,on?1:.15,.045);const h=e.up?-1:1,X=e.x+.05,Y=e.y+h*(1.05+e.nk*1.25);e.hx=X;e.hy=Y;let a=aimP(X,Y)-Math.PI;a=clamp(Math.atan2(Math.sin(a),Math.cos(a)),-1.15,1.15);e.a=lerp(e.a??0,a,.05);if(!on||e.nk<.9||e.x<G.cx-F.hw+2)return;e.c=(e.c||50)+1;const k=e.c%130;if(k==100||k==110||k==120){const A=Math.PI+e.a,x=X+Math.cos(A)*1.7,y=Y+Math.sin(A)*1.7;if(!solid(x,y)){fire(x,y,A,.13);flashAt(x,y,.5);SND.sfx('eshot')}}},
+  s(e){const on=e.x<G.cx+F.hw-.5;e.nk=lerp(e.nk??.15,on?1:.15,.045);const h=e.up?-1:1,X=e.x+.05,Y=e.y+h*(1.05+e.nk*1.25);e.hx=X;e.hy=Y;let a=aimP(X,Y)-Math.PI;a=clamp(Math.atan2(Math.sin(a),Math.cos(a)),-1.15,1.15);e.a=lerp(e.a??0,a,.05);if(!on||e.nk<.9||e.x<G.cx-F.hw+2)return;e.c=(e.c||50)+1;const P=LP>1?Z.n>1?114:118:130,k=e.c%P+130-P;if(k==100||k==110||k==120){const A=Math.PI+e.a,x=X+Math.cos(A)*1.7,y=Y+Math.sin(A)*1.7;if(!solid(x,y)){fire(x,y,A,.13);flashAt(x,y,.5);SND.sfx('eshot')}}},
   r(e){e.x+=e.vx;e.y+=e.vy;e.vy-=.0055;e.rot+=.05;if(solid(e.x,e.y+.2)&&e.y<ceilY(e.x)-.5){e.hp=0;e.gone=1;dust(e.x,e.y,.8)}}};
 
 // 맞은 적이 부서질 때

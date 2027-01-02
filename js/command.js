@@ -17,18 +17,19 @@ const duo=(b,s,hp=9)=>{const y0=G.p.y;/* 구석에 몰린 쪽은 막지 않는�
 // 서랍장 물결 : 하나는 내 자리로, 나머지는 10.8칸 떨어져 위아래가 번갈아. 한 번에 둘이나 셋. 앞 물결이 걷힐 때 다음이 온다
 const surge=(b,up,dir)=>{const L=[],x0=G.p.x;for(let k=-3;k<=3;k++){const x=x0+k*10.8;if(k==0||x>-F.hw+1&&x<b.cx-G.cx-4)L.push([x,(k+up)&1])}L.forEach(([x,u],i)=>pill(clamp(x,-F.hw+2,b.cx-G.cx-4.4),u,u?2.2:-1.4,(dir>0?i:L.length-1-i)*6))};
 // 열선 : 겨누고(BTR) 멈춘 뒤(BLK) 태운다(BFR)
-const BTR=38,BLK=42,BFR=40,BSH=BTR+BLK+BFR+6,beamAt=b=>{const m=b.bm,p=G.p,ox=b.cx-1,oy=b.cy;m.t++;const want=Math.atan2(p.y-oy,Math.min(-3,G.cx+p.x-ox));let d=want-m.a;d=Math.atan2(Math.sin(d),Math.cos(d));if(m.t<=BTR)m.a+=d*.3;else if(m.t>BTR+BLK&&b.pz>1)m.a+=clamp(d,-.0014,.0014);
+const BTR=38,BLK=42,BFR=40,BSH=BTR+BLK+BFR+6,beamAt=b=>{const m=b.bm,p=G.p,ox=b.cx-1,oy=b.cy;m.t++;const want=Math.atan2(p.y-oy,Math.min(-3,G.cx+p.x-ox));let d=want-m.a;d=Math.atan2(Math.sin(d),Math.cos(d));if(m.t<=BTR)m.a+=d*.3;else if(m.t>BTR+BLK&&b.pz>1){const k=LP>1?.0031:.0014;m.a+=clamp(d,-k,k)}
   if(m.t==1)SND.sfx('beamup');if(m.t==BTR)SND.sfx('zone');if(m.t==BTR+BLK){SND.sfx('beam');shake(6)}m.on=m.t>BTR+BLK&&m.t<=BTR+BLK+BFR;if(m.on){shake(2);const dx=G.cx+p.x-ox,dy=p.y-oy,c=Math.cos(m.a),s=Math.sin(m.a);if(!p.dead&&dx*c+dy*s>0&&Math.abs(dy*c-dx*s)<.92)hurt()}if(m.t>=BSH-4)b.bm=null};
 function b5Step(){const b=G.boss,p=G.p;b.t++;b.at++;if(b.fl)b.fl--;const go=a=>{b.ai=a;b.at=0},t=b.at,o0=b.op;
   const next=()=>{const Q=B5S[b.pz];let a=Q[b.n++%Q.length];if(a=='lock'&&b.tm[1].off)a='burn';if(a=='flip'&&b.tm[0].off)a='sort';go(a)};
-  if(b.ai!='dead'&&b.ai!='in'){const z=b.hp<b.max*RG(.42)?2:b.hp<b.max*RG(.75)?1:0;if(z>b.pz){b.pz=z;b.n=0;b.bm=null;b.tm.forEach(tmFix);SND.sfx('horn');shake(9);boom(b.cx,b.cy+2,1.4);go('renew');return}b.tm.forEach(k=>{if(k.off&&++k.off>TMR&&tmFix(k))toast('사령 장치가 단자를 다시 이었습니다',120)})}
-  if(b.ai!='dead'){b.ph+=[.013,.017,.021][b.pz];const w=b.ai=='in'||b.ai=='renew'?0:b.ai=='burn'?clamp(p.y-.5,-4,4):Math.sin(b.ph)*(2.6+b.pz*.5);b.ey=b.ai=='burn'&&b.bm&&b.bm.t>BTR-6?b.ey:lerp(b.ey,w,.05)}
+  if(b.ai!='dead'&&b.ai!='in'){const z=LP>1&&b.hp<b.max*.38?3:b.hp<b.max*RG(.42)?2:b.hp<b.max*RG(.75)?1:0;if(z>b.pz){b.pz=z;b.n=0;b.bm=null;b.tm.forEach(tmFix);SND.sfx('horn');shake(9);boom(b.cx,b.cy+2,1.4);go('renew');return}b.tm.forEach(k=>{if(k.off&&++k.off>(LP>1?600:TMR)&&tmFix(k))toast('사령 장치가 단자를 다시 이었습니다',120)})}
+  if(b.ai!='dead'){b.ph+=[.013,.017,.021,.021][b.pz];const w=b.ai=='in'||b.ai=='renew'?0:b.ai=='burn'?clamp(p.y-.5,-4,4):Math.sin(b.ph)*(2.6+b.pz*.5);b.ey=(b.ai=='burn'||LP>1)&&b.bm&&b.bm.t>BTR-6?b.ey:lerp(b.ey,w,.05)}
   const m=b5M(b),co=flat(tp(m,[-2.3,b.ey+.5,0]));b.cx=co[0];b.cy=co[1];b.tm.forEach((k,i)=>{const f=flat(tp(m,TM5[i]));k.x=f[0];k.y=f[1];if(k.fl)k.fl--});
-  const wo=b.ai=='read'||b.ai=='dead'?1:b.ai=='burn'?.5:0;b.op=b.op<wo?Math.min(wo,b.op+.026):Math.max(wo,b.op-.03);if(!o0&&b.op&&b.ai=='read')SND.sfx('vent');
-  const z=b.pz,L1=!b.tm[1].off,live=!p.dead,sp=x=>clamp(x,-F.hw+2,b.cx-G.cx-4.4),order=s=>say('','명령 : '+s,80),at=(...k)=>k.includes(t);if(b.bm)beamAt(b);
+  const wo=b.ai=='read'||b.ai=='dead'?1:b.ai=='burn'||LP>1&&b.bm?.5:0;b.op=b.op<wo?Math.min(wo,b.op+.026):Math.max(wo,b.op-.03);if(!o0&&b.op&&b.ai=='read')SND.sfx('vent');
+  const z=Math.min(b.pz,2),L1=!b.tm[1].off,live=!p.dead,sp=x=>clamp(x,-F.hw+2,b.cx-G.cx-4.4),order=s=>say('','명령 : '+s,80),at=(...k)=>k.includes(t);if(b.bm)beamAt(b);
   switch(b.ai){
    case'in':{b.x=lerp(F.hw+13,b.home,sst(0,180,t));if(t==16)SND.sfx('horn');if(t<180){shake(2.5);if(t%26==0)SND.sfx('clank')}if(t>225)next();break}
-   case'renew':{if(t==1)say('명령 갱신',z>1?'모든 명령을 한꺼번에 내립니다':'끊긴 단자를 다시 잇습니다',110);if(t>80)next();break}
+   case'renew':{if(t==1)b.pz>2?say('마지막 명령','남은 명령을 모두 내립니다',130):say('명령 갱신',z>1?'모든 명령을 한꺼번에 내립니다':'끊긴 단자를 다시 잇습니다',110);if(t>80)next();break}
+   case'call':{if(callStep(b,t))next();break}
    case'lock':{if(t==1){order('봉쇄');if(!b.s1){b.s1=1;toast('노란 고리 둘을 부수면 봉쇄와 중력 반전이 한동안 멈춥니다',200)}}
       if(!z){const i=[14,84,154,224].indexOf(t);if(i>=0){const up=i%2,x=sp(p.x);pill(x,up,up?2.2:-1.6);if(i==3)pill(sp(x+(x>0?-4.4:4.4)),1-up,up?-1.6:2.2,14)}if(live&&at(84,146,208))eye5(b,z?5:3);if(t>300)next()}
       else{{const i=(z>1?[14,106,198,290]:[14,118,222]).indexOf(t);if(i>=0)surge(b,i%2,i%2?-1:1)}if(live&&at(...z>1?[80,172,264]:[92,196]))eye5(b,z>1?5:3,.105);if(t>(z>1?400:340))next()}break}
